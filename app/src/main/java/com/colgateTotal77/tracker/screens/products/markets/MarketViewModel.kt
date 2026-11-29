@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-class MarketViewModel(
+class MarketsViewModel(
     private val database: AppDatabase,
 ): ViewModel() {
     private val _searchQuery = MutableStateFlow("")
@@ -84,7 +84,7 @@ class MarketViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as TrackerApplication)
-                MarketViewModel(
+                MarketsViewModel(
                     application.database,
                 )
             }

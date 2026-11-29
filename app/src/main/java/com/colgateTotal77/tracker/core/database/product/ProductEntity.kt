@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.core.database.product
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -14,7 +15,8 @@ data class ProductEntity(
     val normalizedName: String,
     val alias: String,
     val lastPrice: Long,
-    val purchaseCount: Int = 0,
+    @ColumnInfo(defaultValue = "-1")
+    val lastBought: Long = -1,
     val isArchived: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long
@@ -27,5 +29,6 @@ sealed interface ProductChoice {
 
 data class ProductFromQuery(
     @Embedded val product: ProductEntity,
+    val purchaseCount: Int,
     val spentMinor: Long
 )

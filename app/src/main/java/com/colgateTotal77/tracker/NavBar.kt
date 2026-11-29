@@ -75,7 +75,10 @@ fun NavBar() {
                     modifier = contentModifier
                 )
 
-                1 -> Operations(modifier = contentModifier)
+                1 -> Operations(
+                    changeTab = { index -> selectedItemIndex = index },
+                    modifier = contentModifier
+                )
 
                 2 -> ProductsScreen(
                     changeTab = { index -> selectedItemIndex = index },

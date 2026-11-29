@@ -68,13 +68,19 @@ import com.colgateTotal77.tracker.screens.operations.Income.AddIncomeModal
 import com.colgateTotal77.tracker.screens.operations.Income.EditIncomeModal
 import com.colgateTotal77.tracker.screens.operations.Income.IncomeCard
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
+import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 import kotlinx.coroutines.flow.first
 
 @Composable
 fun Operations(
+    changeTab: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory),
 ) {
+    val dimensions = LocalDimensions.current
+
+    val productsViewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory)
+
     var isAddMenuOpen by remember { mutableStateOf(false) }
     var operationToAdd by remember { mutableStateOf<OperationType?>(null) }
     var isAddMarketNameModalOpen by remember { mutableStateOf(false) }
@@ -97,13 +103,12 @@ fun Operations(
     var selectedExpenseProduct by remember { mutableStateOf<ExpenseProductWithProduct?>(null) }
     var nextExpenseProductPosition by remember { mutableIntStateOf(0) }
 
-    val dimensions = LocalDimensions.current
-
     val operations = viewModel.operationsFlow.collectAsLazyPagingItems()
     val markets by viewModel.marketsFlow.collectAsStateWithLifecycle()
     val products by viewModel.productFlow.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val timeRange by viewModel.timeRange.collectAsStateWithLifecycle()
     val expendedId by viewModel.expendedId.collectAsStateWithLifecycle()
 
     var isFilterModalOpen by remember { mutableStateOf(false) }
@@ -111,8 +116,6 @@ fun Operations(
     val exchangeRates by viewModel.exchangeRates.collectAsStateWithLifecycle(
         initialValue = ExchangeRatesPreferences(),
     )
-
-    val timeRange by viewModel.timeRange.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
 
@@ -281,6 +284,10 @@ fun Operations(
                                     selectedExpenseProduct = expenseProduct
                                     isDeleteExpenseProductModalOpen = true
                                 },
+                                onExpenseClick = { productId ->
+                                    productsViewModel.onExpendedIdChanged(productId)
+                                    changeTab(2)
+                                }
                             )
                         }
 

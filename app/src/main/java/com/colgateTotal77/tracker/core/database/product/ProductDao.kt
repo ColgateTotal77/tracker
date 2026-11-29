@@ -19,6 +19,7 @@ interface ProductDao {
                 p.normalizedName, 
                 p.alias,
                 p.lastPrice,
+                p.lastBought,
                 p.isArchived, 
                 p.createdAt, 
                 p.updatedAt,
@@ -33,17 +34,21 @@ interface ProductDao {
                 AND (:endTime IS NULL OR e.date <= :endTime)
                 AND (:marketIds IS NULL OR e.marketId IN (:marketIds))
             GROUP BY p.id
-        ) filtered
+        )
         WHERE (:minPrice IS NULL OR lastPrice >= :minPrice)
             AND (:maxPrice IS NULL OR lastPrice <= :maxPrice)
         ORDER BY
-            CASE WHEN :sortBy = 'LAST_PRICE_ASC' THEN lastPrice END ASC,
-            CASE WHEN :sortBy = 'LAST_PRICE_DESC' THEN lastPrice END DESC,
-            CASE WHEN :sortBy = 'PURCHASE_COUNT_ASC' THEN purchaseCount END ASC,
-            CASE WHEN :sortBy = 'PURCHASE_COUNT_DESC' THEN purchaseCount END DESC,
-            CASE WHEN :sortBy = 'SPENT_COUNT_ASC' THEN spentMinor END ASC,
-            CASE WHEN :sortBy = 'SPENT_COUNT_DESC' THEN spentMinor END DESC,
-            purchaseCount DESC
+            CASE :sortBy
+                WHEN 'LAST_PRICE_ASC'      THEN  lastPrice
+                WHEN 'LAST_PRICE_DESC'     THEN -lastPrice
+                WHEN 'PURCHASE_COUNT_ASC'  THEN  purchaseCount
+                WHEN 'PURCHASE_COUNT_DESC' THEN -purchaseCount
+                WHEN 'SPENT_COUNT_ASC'     THEN  spentMinor
+                WHEN 'SPENT_COUNT_DESC'    THEN -spentMinor
+                ELSE 0
+            END ASC,
+            lastBought DESC,
+            id ASC
     """)
     fun query(
         query: String,
@@ -55,7 +60,7 @@ interface ProductDao {
         marketIds: List<Int>? = null,
     ): PagingSource<Int, ProductFromQuery>
 
-    @Query("SELECT * FROM products WHERE isArchived = 0 ORDER BY purchaseCount DESC")
+    @Query("SELECT * FROM products WHERE isArchived = 0 ORDER BY updatedAt DESC")
     fun getAllActive(): Flow<List<ProductEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -105,6 +110,60 @@ interface ProductDao {
 
     @Query("UPDATE products SET alias = :alias WHERE id = :id")
     suspend fun updateAlliesById(id: Int, alias: String)
+
+    @Query("""
+        WITH filteredExpenses AS (
+            SELECT 
+                p.id,
+                p.lastPrice,
+                p.lastBought,
+                COALESCE(SUM(ep.quantity), 0) AS purchaseCount,
+                COALESCE(SUM((ep.quantity * ep.unitPriceMinor) / 1000), 0) AS spentMinor
+            FROM products p
+            JOIN expense_products ep ON ep.productId = p.id 
+            JOIN expenses e ON e.id = ep.expenseId 
+            WHERE p.isArchived = 0 
+                AND (:query = '' OR p.normalizedName LIKE '%' || :query || '%')
+                AND (:startTime IS NULL OR e.date >= :startTime)
+                AND (:endTime IS NULL OR e.date <= :endTime)
+                AND (:marketIds IS NULL OR e.marketId IN (:marketIds))
+            GROUP BY p.id
+        ),
+        sortedExpenses AS (
+            SELECT *,
+                CASE :sortBy
+                    WHEN 'LAST_PRICE_ASC'      THEN  lastPrice
+                    WHEN 'LAST_PRICE_DESC'     THEN -lastPrice
+                    WHEN 'PURCHASE_COUNT_ASC'  THEN  purchaseCount
+                    WHEN 'PURCHASE_COUNT_DESC' THEN -purchaseCount
+                    WHEN 'SPENT_COUNT_ASC'     THEN  spentMinor
+                    WHEN 'SPENT_COUNT_DESC'    THEN -spentMinor
+                    ELSE 0
+                END AS sortKey
+                FROM filteredExpenses
+                WHERE (:minPrice IS NULL OR lastPrice >= :minPrice)
+                    AND (:maxPrice IS NULL OR lastPrice <= :maxPrice)
+        )
+        SELECT (
+            SELECT COUNT(*) FROM sortedExpenses se1
+            WHERE se1.sortKey < se2.sortKey
+                OR (se1.sortKey = se2.sortKey AND se1.lastBought > se2.lastBought)
+                OR (se1.sortKey = se2.sortKey AND se1.lastBought = se2.lastBought AND se1.purchaseCount < se2.purchaseCount)
+                OR (se1.sortKey = se2.sortKey AND se1.lastBought = se2.lastBought AND se1.purchaseCount = se2.purchaseCount AND se1.id < se2.id)
+        )    
+        FROM sortedExpenses se2
+        WHERE se2.id = :id
+    """)
+    suspend fun getPosition(
+        id: Int,
+        query: String,
+        sortBy: ProductSort,
+        startTime: Long?,
+        endTime: Long?,
+        minPrice: Long? = null,
+        maxPrice: Long? = null,
+        marketIds: List<Int>? = null,
+    ): Int?
 
     data class PricePoint(
         val unitPriceMinor: Long,

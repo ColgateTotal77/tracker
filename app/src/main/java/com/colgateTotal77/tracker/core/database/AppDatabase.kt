@@ -36,7 +36,7 @@ import com.colgateTotal77.tracker.core.database.operation.OperationDao
         IncomeEntity::class,
         ExchangeEntity::class
     ],
-    version = 12,
+    version = 14,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 4, to = 5, spec = AppDatabase.Migration4To5::class),
@@ -44,10 +44,15 @@ import com.colgateTotal77.tracker.core.database.operation.OperationDao
         AutoMigration(from = 8, to = 9, spec = AppDatabase.Migration8To9::class),
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13, spec = AppDatabase.Migration12To13::class),
+        AutoMigration(from = 13, to = 14),
     ],
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
+    @DeleteColumn(tableName = "products", columnName = "purchaseCount")
+    class Migration12To13 : AutoMigrationSpec
+
     @RenameTable(fromTableName = "income", toTableName = "incomes")
     class Migration8To9 : AutoMigrationSpec
 
@@ -68,20 +73,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         private val TRIGGERS = listOf(
-            "update_market_after_expense_creation" to """
-                CREATE TRIGGER update_market_after_expense_creation
-                AFTER INSERT ON expenses
-                BEGIN
-                    UPDATE markets
-                    SET
-                        lastVisited = NEW.date,
-                        updatedAt = (strftime('%s','now') * 1000)
-                    WHERE id = NEW.marketId AND (lastVisited IS NULL OR lastVisited < NEW.date);
-                END;
-            """.trimIndent(),
-
-            "update_market_after_expense_update" to """
-                CREATE TRIGGER update_market_after_expense_update
+            "update_after_expense_update" to """
+                CREATE TRIGGER update_after_expense_update
                 AFTER UPDATE OF date, marketId ON expenses
                 WHEN OLD.date != NEW.date OR OLD.marketId IS NOT NEW.marketId
                 BEGIN
@@ -91,6 +84,29 @@ abstract class AppDatabase : RoomDatabase() {
                                      ORDER BY e.date DESC LIMIT 1), -1),
                         updatedAt = (strftime('%s','now') * 1000)
                     WHERE id IN (OLD.marketId, NEW.marketId);
+                    
+                    UPDATE products SET
+                        lastPrice = COALESCE((SELECT ep.unitPriceMinor FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id
+                                     ORDER BY e.date DESC LIMIT 1), lastPrice),
+                        lastBought = COALESCE((SELECT MAX(e.date) FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id), -1),
+                        updatedAt = (strftime('%s','now') * 1000)
+                    WHERE id IN (SELECT productId FROM expense_products WHERE expenseId = NEW.id);
+                END;
+            """.trimIndent(),
+
+            "update_market_after_expense_creation" to """
+                CREATE TRIGGER update_market_after_expense_creation
+                AFTER INSERT ON expenses
+                BEGIN
+                    UPDATE markets
+                    SET
+                        lastVisited = NEW.date,
+                        updatedAt = (strftime('%s','now') * 1000)
+                    WHERE id = NEW.marketId AND (lastVisited IS NULL OR lastVisited < NEW.date);
                 END;
             """.trimIndent(),
 
@@ -113,8 +129,13 @@ abstract class AppDatabase : RoomDatabase() {
                 BEGIN
                     UPDATE products
                     SET
-                        lastPrice = NEW.unitPriceMinor,
-                        purchaseCount = purchaseCount + NEW.quantity,
+                        lastPrice = COALESCE((SELECT ep.unitPriceMinor FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id
+                                     ORDER BY e.date DESC LIMIT 1), lastPrice),
+                        lastBought = COALESCE((SELECT MAX(e.date) FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id), -1),         
                         updatedAt = (strftime('%s','now') * 1000)
                     WHERE id = NEW.productId;
                 END;
@@ -130,9 +151,9 @@ abstract class AppDatabase : RoomDatabase() {
                                      JOIN expenses e ON e.id = ep.expenseId
                                      WHERE ep.productId = products.id
                                      ORDER BY e.date DESC LIMIT 1), lastPrice),
-                        purchaseCount = purchaseCount
-                                      + (CASE WHEN products.id = NEW.productId THEN NEW.quantity ELSE 0 END)
-                                      - (CASE WHEN products.id = OLD.productId THEN OLD.quantity ELSE 0 END),
+                        lastBought = COALESCE((SELECT MAX(e.date) FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id), -1),
                         updatedAt = (strftime('%s','now') * 1000)
                     WHERE id IN (OLD.productId, NEW.productId);
                 END;
@@ -147,7 +168,9 @@ abstract class AppDatabase : RoomDatabase() {
                                      JOIN expenses e ON e.id = ep.expenseId
                                      WHERE ep.productId = OLD.productId
                                      ORDER BY e.date DESC LIMIT 1), lastPrice),
-                        purchaseCount = purchaseCount - OLD.quantity,
+                        lastBought = COALESCE((SELECT MAX(e.date) FROM expense_products ep
+                                     JOIN expenses e ON e.id = ep.expenseId
+                                     WHERE ep.productId = products.id), -1),
                         updatedAt = (strftime('%s','now') * 1000)
                     WHERE id = OLD.productId;
                 END;

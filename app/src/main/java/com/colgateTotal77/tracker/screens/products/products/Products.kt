@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -36,7 +38,7 @@ fun Products(
     isFilterModalOpen: Boolean,
     setIsFilterModalOpen: (isFilterModalOpen: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ProductViewModel = viewModel(factory = ProductViewModel.Factory),
+    viewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory),
 ) {
     var isAddProductModalOpen by remember { mutableStateOf(false) }
     var isEditProductModalOpen by remember { mutableStateOf(false) }
@@ -50,6 +52,7 @@ fun Products(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val sortBy by viewModel.sortBy.collectAsStateWithLifecycle()
     val timeRange by viewModel.timeRange.collectAsStateWithLifecycle()
+    val expendedId by viewModel.expendedId.collectAsStateWithLifecycle()
 
     val products = viewModel.productFlow.collectAsLazyPagingItems()
 
@@ -57,6 +60,18 @@ fun Products(
 
     LaunchedEffect(filters, searchQuery, sortBy, timeRange) {
         listState.scrollToItem(0)
+    }
+
+    LaunchedEffect(expendedId) {
+        if (expendedId == null) return@LaunchedEffect
+        val index = viewModel.getProductPosition(expendedId!!) ?: return@LaunchedEffect
+
+        snapshotFlow { products.itemCount }
+            .first { it > index }
+
+        if (!listState.layoutInfo.visibleItemsInfo.any { it.index == index }) {
+            listState.scrollToItem(index)
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -110,9 +125,15 @@ fun Products(
             ) {
                 items(count = products.itemCount) { index ->
                     val productFromQuery = products[index] ?: return@items
+                    val isExpanded = expendedId == productFromQuery.product.id
 
                     ProductCard(
                         productFromQuery = productFromQuery,
+                        isExpanded = isExpanded,
+                        onExpandedChange = {
+                            if (isExpanded) viewModel.onExpendedIdChanged(null)
+                            else viewModel.onExpendedIdChanged(productFromQuery.product.id)
+                        },
                         onGetProductHistory = { id ->
                             viewModel.getProductHistoryFlow(id)
                         },

@@ -428,7 +428,7 @@ class OperationsViewModel(
         id: Int,
         type: OperationType,
     ): Int? {
-        val filter = filters.value
+        val filters = filters.value
         val timeRange = timeRange.value
 
         return database.operationDao().getPosition(
@@ -437,10 +437,10 @@ class OperationsViewModel(
             searchQuery.value,
             startTime = timeRange.start?.startMillis(),
             endTime = timeRange.end?.endMillis(),
-            minPrice = filter.minPrice,
-            maxPrice = filter.maxPrice,
-            marketIds = filter.marketIds.toList().ifEmpty { null },
-            operationTypes = filter.operations.toList().ifEmpty { null }
+            minPrice = filters.minPrice,
+            maxPrice = filters.maxPrice,
+            marketIds = filters.marketIds.toList().ifEmpty { null },
+            operationTypes = filters.operations.toList().ifEmpty { null }
         )
     }
 

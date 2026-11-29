@@ -37,28 +37,28 @@ import com.colgateTotal77.tracker.core.ui.DropdownOnIconButton
 import com.colgateTotal77.tracker.core.ui.Toolbar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
-import com.colgateTotal77.tracker.screens.products.markets.MarketViewModel
+import com.colgateTotal77.tracker.screens.products.markets.MarketsViewModel
 import com.colgateTotal77.tracker.screens.products.markets.Markets
-import com.colgateTotal77.tracker.screens.products.products.ProductViewModel
+import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 import com.colgateTotal77.tracker.screens.products.products.Products
 
 @Composable
 fun ProductsScreen(
     changeTab: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
-    productViewModel: ProductViewModel = viewModel(factory = ProductViewModel.Factory),
-    marketViewModel: MarketViewModel = viewModel(factory = MarketViewModel.Factory)
+    productsViewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory),
+    marketsViewModel: MarketsViewModel = viewModel(factory = MarketsViewModel.Factory)
 ) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val options = listOf(R.string.tab_products, R.string.markets)
 
     val dimensions = LocalDimensions.current
 
-    val searchQuery by (if (selected == 0) productViewModel.searchQuery else marketViewModel.searchQuery).collectAsStateWithLifecycle()
-    val currentSort by productViewModel.sortBy.collectAsState()
+    val searchQuery by (if (selected == 0) productsViewModel.searchQuery else marketsViewModel.searchQuery).collectAsStateWithLifecycle()
+    val currentSort by productsViewModel.sortBy.collectAsState()
     var isFilterModalOpen by remember { mutableStateOf(false) }
 
-    val timeRange by productViewModel.timeRange.collectAsStateWithLifecycle()
+    val timeRange by productsViewModel.timeRange.collectAsStateWithLifecycle()
 
     val operationsViewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory)
 
@@ -66,7 +66,7 @@ fun ProductsScreen(
         if (selected == 0) Products(
             isFilterModalOpen,
             { it: Boolean -> isFilterModalOpen = it },
-            viewModel = productViewModel
+            viewModel = productsViewModel
         )
         else Markets(
             onBarLongPress = { timeRange, marketId ->
@@ -74,7 +74,7 @@ fun ProductsScreen(
                 operationsViewModel.onFiltersChanged(operationsViewModel.filters.value.copy(marketIds = setOf(marketId)))
                 changeTab(1)
             },
-            viewModel = marketViewModel
+            viewModel = marketsViewModel
         )
 
         Column(
@@ -112,16 +112,16 @@ fun ProductsScreen(
 
             if (selected == 0) Toolbar(
                 searchQuery = searchQuery,
-                onSearchChange = { productViewModel.onSearchQueryChanged(it) },
+                onSearchChange = { productsViewModel.onSearchQueryChanged(it) },
                 placeholder = stringResource(R.string.search_products),
                 timeRange = timeRange,
-                onTimeRangeChange = { productViewModel.onTimeRangeChanged(it) },
+                onTimeRangeChange = { productsViewModel.onTimeRangeChanged(it) },
                 onFilterClick = { isFilterModalOpen = true },
                 sortMenu = {
                     DropdownOnIconButton(
                         items = ProductSort.entries,
                         selected = currentSort,
-                        onSelect = { productViewModel.onSortChanged(it ?: ProductSort.PURCHASE_COUNT_DESC) },
+                        onSelect = { productsViewModel.onSortChanged(it ?: ProductSort.PURCHASE_COUNT_DESC) },
                         itemText = { stringResource(it.labelRes) },
                         icon = {
                             Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.sort), tint = MaterialTheme.colorScheme.primary)
@@ -130,7 +130,7 @@ fun ProductsScreen(
                 },
             ) else Toolbar(
                 searchQuery = searchQuery,
-                onSearchChange = marketViewModel::onSearchQueryChanged,
+                onSearchChange = marketsViewModel::onSearchQueryChanged,
                 placeholder = stringResource(R.string.search_markets),
             )
         }

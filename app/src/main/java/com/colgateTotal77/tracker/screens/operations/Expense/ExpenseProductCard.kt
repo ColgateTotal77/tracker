@@ -1,7 +1,9 @@
 package com.colgateTotal77.tracker.screens.operations.Expense
 
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -9,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.colgateTotal77.tracker.R
@@ -23,14 +26,19 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 fun ExpenseProductCard(
     item: ExpenseProductWithProduct,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onClick: () -> Unit
 ) {
     val dimensions = LocalDimensions.current
     val baseQuantityText = "${formatProductMeasure(item.expenseProduct.quantity, item.product.alias)} × ${formatMoney(item.expenseProduct.unitPriceMinor)}"
 
     CardWrapper {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(dimensions.cornerRadius))
+                .clickable { onClick() }
+                .padding(dimensions.contentPadding),
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -47,7 +55,8 @@ fun ExpenseProductCard(
                 )
 
                 Text(
-                    text = if (item.expenseProduct.isManuallyCreated) "$baseQuantityText • Created manually" else baseQuantityText,                    style = MaterialTheme.typography.bodyMedium,
+                    text = if (item.expenseProduct.isManuallyCreated) "$baseQuantityText • Created manually" else baseQuantityText,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

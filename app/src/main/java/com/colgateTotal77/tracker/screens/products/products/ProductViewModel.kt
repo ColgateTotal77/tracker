@@ -24,6 +24,8 @@ import com.colgateTotal77.tracker.core.ui.ToastFailure
 import com.colgateTotal77.tracker.core.ui.launchWithToast
 import androidx.room.withTransaction
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
+import com.colgateTotal77.tracker.core.enums.OperationId
+import com.colgateTotal77.tracker.core.enums.OperationType
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -36,9 +38,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlin.collections.ifEmpty
 
 
-class ProductViewModel(
+class ProductsViewModel(
     private val database: AppDatabase,
 ): ViewModel() {
     private val _searchQuery = MutableStateFlow("")
@@ -52,6 +55,9 @@ class ProductViewModel(
 
     private val _timeRange = MutableStateFlow(TimeRange(null, null))
     val timeRange: StateFlow<TimeRange> = _timeRange.asStateFlow()
+
+    private val _expendedId = MutableStateFlow<Int?>(null)
+    val expendedId: StateFlow<Int?> = _expendedId.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val productFlow: Flow<PagingData<ProductFromQuery>> = combine(
@@ -87,6 +93,10 @@ class ProductViewModel(
 
     fun onTimeRangeChanged(timeRange: TimeRange) {
         _timeRange.value = timeRange
+    }
+
+    fun onExpendedIdChanged(expendedId: Int?) {
+        _expendedId.value = expendedId
     }
 
     fun insertProduct(product: ProductEntity) {
@@ -133,11 +143,30 @@ class ProductViewModel(
             initialValue = emptyList()
         )
 
+    suspend fun getProductPosition(
+        id: Int,
+    ): Int? {
+        val filters = filters.value
+        val timeRange = timeRange.value
+
+        return database.productDao().getPosition(
+            id,
+            searchQuery.value,
+            sortBy.value,
+            startTime = timeRange.start?.startMillis(),
+            endTime = timeRange.end?.endMillis(),
+            minPrice = filters.minPrice,
+            maxPrice = filters.maxPrice,
+            marketIds = filters.marketIds.toList().ifEmpty { null },
+        )
+    }
+
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as TrackerApplication)
-                ProductViewModel(
+                ProductsViewModel(
                     application.database,
                 )
             }

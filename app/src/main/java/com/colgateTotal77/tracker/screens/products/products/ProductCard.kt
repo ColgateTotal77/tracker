@@ -68,20 +68,21 @@ fun formatChartProductMeasure(measureUnit: MeasureUnit, quantity: Int): String {
 @Composable
 fun ProductCard(
     productFromQuery: ProductFromQuery,
+    isExpanded: Boolean,
+    onExpandedChange: () -> Unit,
     onGetProductHistory: (id: Int) -> Flow<List<PricePoint>>,
     onEdit: () -> Unit,
     onArchive: () -> Unit,
 ) {
     val product = productFromQuery.product
-    var expanded by remember { mutableStateOf(false) }
     val dimensions = LocalDimensions.current
 
-    val pricePoints by remember(expanded, product.id) {
-        if (expanded) onGetProductHistory(product.id)
+    val pricePoints by remember(isExpanded, product.id) {
+        if (isExpanded) onGetProductHistory(product.id)
         else flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val measureUnit = getMeasureUnit(product.purchaseCount, product.alias)
+    val measureUnit = getMeasureUnit(productFromQuery.purchaseCount, product.alias)
 
     CardWrapper(contentPadding = PaddingValues(0.dp)) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -89,7 +90,7 @@ fun ProductCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(dimensions.cornerRadius))
-                    .clickable { expanded = !expanded }
+                    .clickable { onExpandedChange() }
                     .padding(dimensions.contentPadding),
                 horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
                 verticalAlignment = Alignment.CenterVertically,
@@ -114,7 +115,7 @@ fun ProductCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = formatProductMeasure(measureUnit, product.purchaseCount),
+                        text = formatProductMeasure(measureUnit, productFromQuery.purchaseCount),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -138,7 +139,7 @@ fun ProductCard(
                 }
             }
 
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(visible = isExpanded) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -40,13 +40,13 @@ fun OneActionModal(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)) {
                     CustomButton(
-                        onClick = onAction,
-                        buttonText = actionButtonText,
+                        onClick = onDismiss,
+                        buttonText = stringResource(R.string.cancel),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     CustomButton(
-                        onClick = onDismiss,
-                        buttonText = stringResource(R.string.cancel),
+                        onClick = onAction,
+                        buttonText = actionButtonText,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

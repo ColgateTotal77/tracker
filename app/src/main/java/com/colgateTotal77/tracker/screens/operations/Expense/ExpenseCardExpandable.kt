@@ -62,6 +62,7 @@ fun ExpenseCardExpandable(
     onAddExpenseProduct: (nextPosition: Int) -> Unit,
     onEditExpenseProduct: (expenseProduct: ExpenseProductWithProduct) -> Unit,
     onDeleteExpenseProduct: (expenseProduct: ExpenseProductWithProduct) -> Unit,
+    onExpenseClick: (productId: Int) -> Unit
 ) {
     val dimensions = LocalDimensions.current
     val expense = expenseItem.expense
@@ -157,7 +158,8 @@ fun ExpenseCardExpandable(
                         ExpenseProductCard(
                             item,
                             onEdit = { onEditExpenseProduct(item) },
-                            onDelete = { onDeleteExpenseProduct(item) }
+                            onDelete = { onDeleteExpenseProduct(item) },
+                            onClick = { onExpenseClick(item.product.id) }
                         )
                     }
 

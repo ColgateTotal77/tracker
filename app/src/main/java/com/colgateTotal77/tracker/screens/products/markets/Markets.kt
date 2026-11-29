@@ -32,7 +32,7 @@ import com.colgateTotal77.tracker.core.ui.theme.addPadding
 fun Markets(
     onBarLongPress: ((timeRange: TimeRange, marketId: Int) -> Unit),
     modifier: Modifier = Modifier,
-    viewModel: MarketViewModel = viewModel(factory = MarketViewModel.Factory),
+    viewModel: MarketsViewModel = viewModel(factory = MarketsViewModel.Factory),
 ) {
     var isAddMarketModalOpen by remember { mutableStateOf(false) }
     var isEditMarketModalOpen by remember { mutableStateOf(false) }
