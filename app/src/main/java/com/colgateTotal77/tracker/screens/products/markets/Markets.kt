@@ -68,35 +68,32 @@ fun Markets(
                 }
             },
         ) { paddingValues ->
-            Column(
+
+            if (markets.loadState.refresh is LoadState.NotLoading && markets.itemCount == 0) return@Scaffold Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = dimensions.screenHorizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
+                    .fillMaxWidth()
+                    .padding(horizontal = dimensions.screenHorizontalPadding)
+                    .padding(
+                        top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                if (markets.loadState.refresh is LoadState.NotLoading && markets.itemCount == 0) return@Scaffold Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
-                        ),
-                    contentAlignment = Alignment.Center,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                    ) {
-                        Icon(Icons.Default.ProductionQuantityLimits, contentDescription = null)
-                        Text(
-                            stringResource(R.string.no_markets_yet),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(stringResource(R.string.add_first_market))
-                    }
+                    Icon(Icons.Default.ProductionQuantityLimits, contentDescription = null)
+                    Text(
+                        stringResource(R.string.no_markets_yet),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(stringResource(R.string.add_first_market))
                 }
             }
+
             LazyColumn(
                 state = listState,
+                modifier = Modifier.padding( horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
                     top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding

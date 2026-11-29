@@ -54,7 +54,6 @@ fun Products(
     val products = viewModel.productFlow.collectAsLazyPagingItems()
 
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(filters, searchQuery, sortBy, timeRange) {
         listState.scrollToItem(0)
@@ -78,36 +77,31 @@ fun Products(
                 }
             },
         ) { paddingValues ->
-            Column(
+            if (products.loadState.refresh is LoadState.NotLoading && products.itemCount == 0) return@Scaffold Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = dimensions.screenHorizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
+                    .fillMaxWidth()
+                    .padding(horizontal = dimensions.screenHorizontalPadding)
+                    .padding(
+                        top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-                if (products.loadState.refresh is LoadState.NotLoading && products.itemCount == 0) return@Scaffold Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            top = dimensions.searchBarHeightAndPadding * 2 + dimensions.segmentedButtonHeight,
-                        ),
-                    contentAlignment = Alignment.Center,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                    ) {
-                        Icon(Icons.Default.ProductionQuantityLimits, contentDescription = null)
-                        Text(
-                            stringResource(R.string.no_products_yet),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(stringResource(R.string.add_first_product))
-                    }
+                    Icon(Icons.Default.ProductionQuantityLimits, contentDescription = null)
+                    Text(
+                        stringResource(R.string.no_products_yet),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(stringResource(R.string.add_first_product))
                 }
             }
 
             LazyColumn(
                 state = listState,
+                modifier = Modifier.padding( horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
                     top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding
