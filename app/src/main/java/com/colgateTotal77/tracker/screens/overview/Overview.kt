@@ -160,6 +160,7 @@ fun Overview(
             monthlyTarget = settings.target / 100,
             onBarLongPress = { timeRange ->
                 operationsViewModel.onTimeRangeChanged(timeRange)
+                operationsViewModel.onExpendedIdChanged(null)
                 changeTab(1)
             }
         )

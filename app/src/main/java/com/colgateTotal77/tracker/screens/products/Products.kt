@@ -72,6 +72,7 @@ fun ProductsScreen(
             onBarLongPress = { timeRange, marketId ->
                 operationsViewModel.onTimeRangeChanged(timeRange)
                 operationsViewModel.onFiltersChanged(operationsViewModel.filters.value.copy(marketIds = setOf(marketId)))
+                operationsViewModel.onExpendedIdChanged(null)
                 changeTab(1)
             },
             viewModel = marketsViewModel

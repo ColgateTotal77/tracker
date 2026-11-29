@@ -72,6 +72,7 @@
     <string name="all_items">All %1$s</string>
     <string name="selected_count">%1$s (%2$d selected)</string>
     <string name="reset_selection">Reset selection</string>
+    <string name="select_dates">Select dates</string>
     <string name="add_item">Add Item</string>
     <string name="save_name">Save name</string>
     <string name="field_required">Field should have text</string>
