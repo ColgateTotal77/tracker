@@ -39,6 +39,7 @@ import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
+import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.ProgressBar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
@@ -166,21 +167,13 @@ fun Overview(
         )
 
         if (operations.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                ) {
-                    Icon(Icons.AutoMirrored.Default.ReceiptLong, contentDescription = null)
-                    Text(stringResource(R.string.no_operations_yet), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.add_first_operation))
-                }
-            }
+            EmptyState(
+                stringResource(R.string.no_operations_yet),
+                stringResource(R.string.add_first_operation),
+                Modifier
+                    .padding(horizontal = dimensions.screenHorizontalPadding)
+                    .padding(top = dimensions.searchBarHeightAndPadding),
+            )
         } else {
             Column(modifier = Modifier
                 .border(1.dp, MaterialTheme.colorScheme.outline, shape = RoundedCornerShape(dimensions.cornerRadius))

@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ProductionQuantityLimits
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +31,7 @@ import androidx.paging.compose.itemKey
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
+import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
 import kotlinx.coroutines.flow.first
@@ -92,26 +96,19 @@ fun Products(
                 }
             },
         ) { paddingValues ->
-            if (products.loadState.refresh is LoadState.NotLoading && products.itemCount == 0) return@Scaffold Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensions.screenHorizontalPadding)
-                    .padding(
-                        top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                ) {
-                    Icon(Icons.Default.ProductionQuantityLimits, contentDescription = null)
-                    Text(
-                        stringResource(R.string.no_products_yet),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(stringResource(R.string.add_first_product))
-                }
+            if (products.loadState.refresh is LoadState.NotLoading && products.itemCount == 0) {
+                val isQueryActive = searchQuery.isNotBlank() ||
+                    filters != ProductFilters() ||
+                    timeRange.start != null || timeRange.end != null
+
+                return@Scaffold EmptyState(
+                    mainText = stringResource(if (isQueryActive) R.string.nothing_found else R.string.no_products_yet),
+                    secondaryText = stringResource(if (isQueryActive) R.string.try_changing_search_or_filters else R.string.add_first_product),
+                    modifier = Modifier
+                        .padding(horizontal = dimensions.screenHorizontalPadding)
+                        .padding(top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight),
+                    icon = if (isQueryActive) Icons.Default.SearchOff else Icons.AutoMirrored.Default.ReceiptLong,
+                )
             }
 
             LazyColumn(

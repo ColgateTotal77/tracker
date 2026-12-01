@@ -168,6 +168,9 @@
     <string name="search_markets">Search markets...</string>
     <string name="no_markets_yet">No markets yet</string>
     <string name="add_first_market">Tap + to add your first market</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="try_changing_search_or_filters">Try changing your search or filters</string>
+    <string name="try_different_search">Try a different search</string>
     <string name="toast_market_deleted">Market deleted</string>
     <string name="toast_delete_market_failed">Could not delete the market. Please try again.</string>
     <string name="unnamed_market">Unnamed market #%1$d</string>

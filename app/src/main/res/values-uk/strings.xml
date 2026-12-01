@@ -168,6 +168,9 @@
     <string name="search_markets">Пошук магазинів...</string>
     <string name="no_markets_yet">Поки що немає магазинів</string>
     <string name="add_first_market">Натисніть +, щоб додати перший магазин</string>
+    <string name="nothing_found">Нічого не знайдено</string>
+    <string name="try_changing_search_or_filters">Спробуйте змінити пошук або фільтри</string>
+    <string name="try_different_search">Спробуйте інший запит</string>
     <string name="toast_market_deleted">Магазин видалено</string>
     <string name="toast_delete_market_failed">Не вдалося видалити магазин. Спробуйте ще раз.</string>
     <string name="unnamed_market">Магазин без назви #%1$d</string>

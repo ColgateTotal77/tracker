@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -52,6 +53,7 @@ import com.colgateTotal77.tracker.core.database.market.MarketChoice
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
+import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.Toolbar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
@@ -205,27 +207,17 @@ fun Operations(
                 }
             },
         ) { paddingValues ->
-            if (operations.loadState.refresh is LoadState.NotLoading && operations.itemCount == 0) return@Scaffold Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = dimensions.screenHorizontalPadding,
-                        end = dimensions.screenHorizontalPadding,
-                        top = dimensions.searchBarHeightAndPadding
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                ) {
-                    Icon(Icons.AutoMirrored.Default.ReceiptLong, contentDescription = null)
-                    Text(
-                        stringResource(R.string.no_operations_yet),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(stringResource(R.string.add_first_operation))
-                }
+            if (operations.loadState.refresh is LoadState.NotLoading && operations.itemCount == 0) {
+                val isQueryActive = searchQuery.isNotBlank() || filters != OperationFilters() || timeRange.start != null || timeRange.end != null
+
+                return@Scaffold EmptyState(
+                    mainText = stringResource(if (isQueryActive) R.string.nothing_found else R.string.no_operations_yet),
+                    secondaryText = stringResource(if (isQueryActive) R.string.try_changing_search_or_filters else R.string.add_first_operation),
+                    modifier = Modifier
+                        .padding(horizontal = dimensions.screenHorizontalPadding)
+                        .padding(top = dimensions.searchBarHeightAndPadding),
+                    icon = if (isQueryActive) Icons.Default.SearchOff else Icons.AutoMirrored.Default.ReceiptLong,
+                )
             }
 
             LazyColumn(
