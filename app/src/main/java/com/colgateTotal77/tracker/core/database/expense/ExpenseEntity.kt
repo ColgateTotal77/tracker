@@ -30,7 +30,6 @@ data class ExpenseEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val amountMinor: Long,
     val currency: Currency,
-    @ColumnInfo(defaultValue = "1.0")
     val currencyChangeRate: Double = 1.0,
     val note: String?,
     val status: ExpenseStatus,

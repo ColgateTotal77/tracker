@@ -16,10 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductWithProduct
+import com.colgateTotal77.tracker.core.database.product.quantityUnit
+import com.colgateTotal77.tracker.core.enums.PackageUnit
+import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
-import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -30,7 +32,7 @@ fun ExpenseProductCard(
     onClick: () -> Unit
 ) {
     val dimensions = LocalDimensions.current
-    val baseQuantityText = "${formatProductMeasure(item.expenseProduct.quantity, item.product.alias)} × ${formatMoney(item.expenseProduct.unitPriceMinor)}"
+    val baseQuantityText = "${formatProductMeasure(item.product.quantityUnit(), item.expenseProduct.quantity)} × ${formatMoney(item.expenseProduct.unitPriceMinor)}"
 
     CardWrapper {
         Row(
@@ -47,7 +49,7 @@ fun ExpenseProductCard(
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
                 Text(
-                    text = item.product.alias,
+                    text = item.product.displayName,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,

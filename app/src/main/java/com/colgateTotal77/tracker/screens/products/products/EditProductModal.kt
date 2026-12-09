@@ -25,9 +25,9 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 fun EditProductModal(
     product: ProductEntity,
     onDismiss: () -> Unit,
-    onUpdate: (alias: String) -> Unit,
+    onUpdate: (displayName: String) -> Unit,
 ) {
-    var nameInput by remember { mutableStateOf(product.alias) }
+    var nameInput by remember { mutableStateOf(product.displayName) }
 
     val dimensions = LocalDimensions.current
 
@@ -35,7 +35,7 @@ fun EditProductModal(
         CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
             Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
                 Text(
-                    text = product.alias,
+                    text = product.displayName,
                     style = MaterialTheme.typography.titleLarge,
                 )
 
@@ -48,8 +48,8 @@ fun EditProductModal(
 
                 CustomButton(
                     onClick = {
-                        val alias = nameInput.trim()
-                        if (alias.isNotEmpty()) onUpdate(alias)
+                        val displayName = nameInput.trim()
+                        if (displayName.isNotEmpty()) onUpdate(displayName)
                     },
                     buttonText = stringResource(R.string.save_product),
                     enabled = nameInput.isNotBlank(),

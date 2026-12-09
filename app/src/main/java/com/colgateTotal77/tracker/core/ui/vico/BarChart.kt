@@ -106,7 +106,7 @@ data class ChartData(
 
 val ValuesKey = ExtraStore.Key<List<Long>>()
 val LabelsKey = ExtraStore.Key<List<String>>()
-val MaxValueKey = ExtraStore.Key<Long>()
+val CeilingKey = ExtraStore.Key<Double>()
 
 @Composable
 fun BarChart(
@@ -149,7 +149,7 @@ fun BarChart(
                 entry: ColumnCartesianLayerModel.Entry,
                 extraStore: ExtraStore
             ): LineComponent {
-                return if (extraStore[ValuesKey][entry.x.toInt()] > extraStore[MaxValueKey]) clampedColumn
+                return if (extraStore[ValuesKey][entry.x.toInt()] > extraStore[CeilingKey]) clampedColumn
                 else normalColumn
             }
 
@@ -168,10 +168,8 @@ fun BarChart(
                         rangeProvider = remember(targetLineValue) {
                             object : CartesianLayerRangeProvider {
                                 override fun getMinY(minY: Double, maxY: Double, extraStore: ExtraStore) = 0.0
-                                override fun getMaxY(minY: Double, maxY: Double, extraStore: ExtraStore) =
-                                    maxOf(maxY, targetLineValue ?: 0.0) * 1.1
-                                override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore) =
-                                    minOf(minX, maxX - 5)
+                                override fun getMaxY(minY: Double, maxY: Double, extraStore: ExtraStore) = extraStore[CeilingKey]
+                                override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore) = minOf(minX, maxX - 5)
                             }
                         },
                     ),

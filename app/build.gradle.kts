@@ -17,6 +17,7 @@ android {
         }
     }
 
+    androidResources { noCompress += "tflite" }
     defaultConfig {
         applicationId = "com.colgateTotal77.tracker"
         minSdk = 24
@@ -77,6 +78,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.litert)
 }
 
 tasks.register<Exec>("run") {

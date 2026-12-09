@@ -23,7 +23,10 @@ import com.colgateTotal77.tracker.core.ui.AppToast
 import com.colgateTotal77.tracker.core.ui.ToastFailure
 import com.colgateTotal77.tracker.core.ui.launchWithToast
 import androidx.room.withTransaction
+import com.colgateTotal77.tracker.core.ProductClassifier
+import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
+import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
 import com.colgateTotal77.tracker.core.enums.TimeRange
@@ -43,6 +46,7 @@ import kotlin.collections.ifEmpty
 
 class ProductsViewModel(
     private val database: AppDatabase,
+    private val classifier: ProductClassifier,
 ): ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -99,16 +103,40 @@ class ProductsViewModel(
         _expendedId.value = expendedId
     }
 
+    suspend fun getOrCreateProduct(product: ProductEntity): Int {
+        val normalized = ProductNameNormalizer.normalize(product.displayName)
+        val productAliasDao = database.productAliasDao()
+        val productDao = database.productDao()
+
+        productAliasDao.getProductIdByNormalizedName(normalized)?.let { id ->
+            productDao.restoreById(id)
+            return id
+        }
+
+        val id = productDao.insert(product).toInt()
+        productAliasDao.insertIgnore(
+            ProductAliasEntity(
+                normalizedName = normalized,
+                productId = id,
+                alias = product.displayName
+            )
+        )
+        return id
+    }
+
     fun insertProduct(product: ProductEntity) {
         launchWithToast(R.string.toast_save_product_failed) {
             val restored = database.withTransaction {
-                val dao = database.productDao()
-                val existing = dao.getByNormalizedName(product.normalizedName)
-                if (existing != null && !existing.isArchived) {
-                    throw ToastFailure(R.string.toast_duplicate_product)
+                val productDao = database.productDao()
+                val existingId = database.productAliasDao().getProductIdByNormalizedName(ProductNameNormalizer.normalize(product.displayName))
+                if (existingId != null) {
+                    val existingProduct = productDao.getById(existingId)
+                    if (!existingProduct.isArchived) throw ToastFailure(R.string.toast_duplicate_product)
                 }
-                dao.insertOrRestore(product)
-                existing != null
+
+                product.category = classifier.classify(product.displayName)
+                getOrCreateProduct(product)
+                true
             }
             if (restored) withContext(Dispatchers.Main) { AppToast.show(R.string.toast_product_restored) }
         }
@@ -168,6 +196,7 @@ class ProductsViewModel(
                 val application = (this[APPLICATION_KEY] as TrackerApplication)
                 ProductsViewModel(
                     application.database,
+                    classifier = application.productClassifier,
                 )
             }
         }

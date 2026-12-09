@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
+import com.colgateTotal77.tracker.core.enums.PackageUnit
 import org.junit.After
 import org.junit.Before
 import org.junit.Assert.assertEquals
@@ -37,6 +38,10 @@ class CheckXmlParserTest {
                 FiscalItem(
                     position = 1,
                     name = "Термінал Mоtо G06 4/64 TЕNDRІL (РBА20000UА) (S/N)ІMЕІ 000000000000001",
+                    displayName = "Термінал Mоtо G06 4/64 TЕNDRІL (РBА20000UА) (S/N)ІMЕІ 000000000000001",
+                    packageUnit = null,
+                    packageAmount = null,
+                    isWeight = false,
                     barcode = null,
                     quantity = 1000,
                     unitPriceMinor = 369900,
@@ -60,6 +65,10 @@ class CheckXmlParserTest {
                 FiscalItem(
                     position = 4,
                     name = "Папір туалетний 1 шт Розумний вибір рожевий з ти",
+                    displayName = "Папір туалетний  Розумний вибір рожевий з ти",
+                    packageUnit = PackageUnit.PCS,
+                    packageAmount = 1000,
+                    isWeight = false,
                     barcode = "2999300057921",
                     quantity = 2000,
                     unitPriceMinor = 1490,
@@ -68,6 +77,10 @@ class CheckXmlParserTest {
                 FiscalItem(
                     position = 5,
                     name = "Сметана 180 г ПростоНаше 15% п/стакан",
+                    displayName = "Сметана  ПростоНаше 15% п/стакан",
+                    packageUnit = PackageUnit.KG,
+                    packageAmount = 180,
+                    isWeight = false,
                     barcode = "4820226169031",
                     quantity = 1000,
                     unitPriceMinor = 3590,
@@ -76,6 +89,10 @@ class CheckXmlParserTest {
                 FiscalItem(
                     position = 6,
                     name = "Батон 300 гр Ново-Баварський Студентський різани",
+                    displayName = "Батон  Ново-Баварський Студентський різани",
+                    packageUnit = PackageUnit.KG,
+                    packageAmount = 300,
+                    isWeight = false,
                     barcode = "4820117542547",
                     quantity = 2000,
                     unitPriceMinor = 1770,
@@ -84,6 +101,10 @@ class CheckXmlParserTest {
                 FiscalItem(
                     position = 7,
                     name = "Соус 200 г Щедро Сирний д/пак",
+                    displayName = "Соус  Щедро Сирний д/пак",
+                    packageUnit = PackageUnit.KG,
+                    packageAmount = 200,
+                    isWeight = false,
                     barcode = "4823097408766",
                     quantity = 1000,
                     unitPriceMinor = 4370,

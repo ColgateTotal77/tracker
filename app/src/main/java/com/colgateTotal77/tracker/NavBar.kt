@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,10 +46,11 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.operations.Operations
 import com.colgateTotal77.tracker.screens.overview.Overview
 import com.colgateTotal77.tracker.screens.products.ProductsScreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun NavBar() {
-    var selectedItemIndex by remember { mutableIntStateOf(0) }
+    val dimensions = LocalDimensions.current
 
     val items = listOf(
         R.string.tab_overview,
@@ -61,7 +65,10 @@ fun NavBar() {
         Icons.Default.Analytics,
     )
 
-    val dimensions = LocalDimensions.current
+    val pagerState = rememberPagerState(pageCount = { items.size })
+    val coroutineScope = rememberCoroutineScope()
+
+    val changeTab: (Int) -> Unit = { index -> coroutineScope.launch { pagerState.animateScrollToPage(index) } }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold { paddingValues ->
@@ -69,32 +76,34 @@ fun NavBar() {
                 .padding(paddingValues)
                 .consumeWindowInsets(paddingValues)
 
-            when (selectedItemIndex) {
-                0 -> Overview(
-                    changeTab = { index -> selectedItemIndex = index },
-                    modifier = contentModifier
-                )
-
-                1 -> Operations(
-                    changeTab = { index -> selectedItemIndex = index },
-                    modifier = contentModifier
-                )
-
-                2 -> ProductsScreen(
-                    changeTab = { index -> selectedItemIndex = index },
-                    modifier = contentModifier
-                )
-
-                3 -> Box(
-                    modifier = contentModifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.screen_name,
-                            stringResource(items[selectedItemIndex])
-                        )
+            HorizontalPager(state = pagerState) { pageIndex ->
+                when (pageIndex) {
+                    0 -> Overview(
+                        changeTab = { index -> changeTab(index) },
+                        modifier = contentModifier
                     )
+
+                    1 -> Operations(
+                        changeTab = { index -> changeTab(index) },
+                        modifier = contentModifier
+                    )
+
+                    2 -> ProductsScreen(
+                        changeTab = { index -> changeTab(index) },
+                        modifier = contentModifier
+                    )
+
+                    3 -> Box(
+                        modifier = contentModifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.screen_name,
+                                stringResource(items[pageIndex])
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -109,8 +118,8 @@ fun NavBar() {
         ) {
             items.forEachIndexed { index, item ->
                 NavBarItem(
-                    selected = selectedItemIndex == index,
-                    onClick = { selectedItemIndex = index },
+                    selected = pagerState.currentPage == index,
+                    onClick = { changeTab(index) },
                     icon = { Icon(icons[index], contentDescription = stringResource(item)) },
                     label = {
                         Text(stringResource(item), style = MaterialTheme.typography.labelMedium)

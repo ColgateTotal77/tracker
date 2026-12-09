@@ -99,18 +99,18 @@ fun AddMarketNameModal(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
                     CustomButton(
+                        onClick = onDismiss,
+                        buttonText = stringResource(R.string.cancel),
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    CustomButton(
                         onClick = {
                             val market = selectedMarket!!
                             onSave(if (market.id != 0) MarketChoice.Existing(market) else MarketChoice.New(market.name!!))
                         },
                         enabled = !isMarketInputOpen && !selectedMarket?.name.isNullOrBlank(),
                         buttonText = stringResource(R.string.save_market_name),
-                        modifier = Modifier.weight(1f),
-                    )
-
-                    CustomButton(
-                        onClick = onDismiss,
-                        buttonText = stringResource(R.string.cancel),
                         modifier = Modifier.weight(1f),
                     )
                 }

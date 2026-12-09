@@ -23,7 +23,7 @@ interface OperationDao {
                 OR note LIKE '%' || :searchQuery || '%'
                 OR CAST(amountMinor AS TEXT) LIKE '%' || :searchQuery || '%'
                 OR EXISTS (SELECT 1 FROM markets AS m WHERE m.id = expenses.marketId AND m.name LIKE '%' || :searchQuery || '%')
-                OR EXISTS (SELECT 1 FROM expense_products AS ep JOIN products AS p ON p.id = ep.productId WHERE ep.expenseId = expenses.id AND p.alias LIKE '%' || :searchQuery || '%')
+                OR EXISTS (SELECT 1 FROM expense_products AS ep JOIN products AS p ON p.id = ep.productId WHERE ep.expenseId = expenses.id AND p.displayName LIKE '%' || :searchQuery || '%')
             )
 
         UNION ALL                                                                                                                                                                                                                                                                 
@@ -94,7 +94,7 @@ interface OperationDao {
                 OR note LIKE '%' || :searchQuery || '%'
                 OR CAST(amountMinor AS TEXT) LIKE '%' || :searchQuery || '%'
                 OR EXISTS (SELECT 1 FROM markets AS m WHERE m.id = expenses.marketId AND m.name LIKE '%' || :searchQuery || '%')
-                OR EXISTS (SELECT 1 FROM expense_products AS ep JOIN products AS p ON p.id = ep.productId WHERE ep.expenseId = expenses.id AND p.alias LIKE '%' || :searchQuery || '%')
+                OR EXISTS (SELECT 1 FROM expense_products AS ep JOIN products AS p ON p.id = ep.productId WHERE ep.expenseId = expenses.id AND p.displayName LIKE '%' || :searchQuery || '%')
             )
                                                                                                                     
         UNION ALL                                                                                                                

@@ -1,0 +1,38 @@
+{
+ "classes": [
+  "groceries.dairy",
+  "groceries.meat",
+  "groceries.produce",
+  "groceries.bread",
+  "groceries.pantry",
+  "groceries.frozen",
+  "groceries.sweets",
+  "groceries.drinks",
+  "vices.alcohol",
+  "vices.tobacco",
+  "eating_out.food",
+  "home.chemicals",
+  "home.household",
+  "home.repair",
+  "personal.hygiene",
+  "personal.pharmacy",
+  "personal.clothes",
+  "personal.kids",
+  "personal.pets",
+  "transport.fuel",
+  "transport.car",
+  "transport.transit",
+  "shopping.electronics",
+  "shopping.stationery",
+  "shopping.gifts",
+  "other.services"
+ ],
+ "buckets": 131072,
+ "max_len": 160,
+ "ngrams": [
+  2,
+  3,
+  4
+ ],
+ "dim": 48
+}

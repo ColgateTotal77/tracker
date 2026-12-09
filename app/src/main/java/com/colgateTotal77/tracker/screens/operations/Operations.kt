@@ -492,7 +492,7 @@ fun Operations(
         if (isDeleteExpenseProductModalOpen) {
             OneActionModal(
                 title = stringResource(R.string.delete_product),
-                mainText = stringResource(R.string.confirm_delete_expense_product, selectedExpenseProduct!!.product.alias),
+                mainText = stringResource(R.string.confirm_delete_expense_product, selectedExpenseProduct!!.product.displayName),
                 actionButtonText = stringResource(R.string.delete_product),
                 onDismiss = { isDeleteExpenseProductModalOpen = false },
                 onAction = {

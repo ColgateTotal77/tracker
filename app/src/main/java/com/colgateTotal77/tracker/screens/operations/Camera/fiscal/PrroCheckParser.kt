@@ -1,9 +1,10 @@
 package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
-import androidx.compose.runtime.toLong
-import java.math.BigDecimal
 import org.w3c.dom.Element
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
+import com.colgateTotal77.tracker.core.enums.getPackData
+import com.colgateTotal77.tracker.core.enums.isWeight
+import kotlin.math.roundToInt
 
 object PrroCheckParser {
 
@@ -21,22 +22,29 @@ object PrroCheckParser {
             tin = head?.textOf("TIN"),
             receiptNumber = head?.textOf("ORDERNUM"),
             date = dateTime?.toEpochMillis("ddMMyyyyHHmmss") ?: System.currentTimeMillis(),
-            amountMinor = total?.textOf("SUM")?.toMinorMinor(),
+            amountMinor = total?.textOf("SUM")?.toMinorMinor() ?: 0,
             items = elements(body ?: root, "ROW").map(::parseItem),
         )
     }
 
     private fun parseItem(element: Element): FiscalItem {
-        val quantity = (element.textOf("AMOUNT")?.toBigDecimalOrNull()
-            ?: BigDecimal.ONE).multiply(BigDecimal(1000)).toInt()
+        val name = element.textOf("NAME")?.let(ProductNameNormalizer::repairDisplay) ?: ""
+        val quantity = element.textOf("AMOUNT")?.toDoubleOrNull()
+            ?.let { (it * 1000).roundToInt()} ?: 1000
+        val parsedPackage = name.getPackData()
         val price = element.textOf("PRICE")?.toMinorMinor()
-        val cost = element.textOf("COST")?.toMinorMinor()
+        val cost = element.textOf("COST")?.toMinorMinor() ?: 0
+
         return FiscalItem(
             position = element.attr("ROWNUM")?.toIntOrNull(),
             name = element.textOf("NAME")?.let(ProductNameNormalizer::repairDisplay) ?: "",
+            displayName = name.removeRange(parsedPackage.range),
             barcode = null,
+            packageUnit = parsedPackage.unit,
+            packageAmount = parsedPackage.amount,
             quantity = quantity,
-            unitPriceMinor = price ?: ((cost ?: 0L) * 1000L / quantity),
+            isWeight = name.isWeight(quantity),
+            unitPriceMinor = price ?: (cost * 1000 / quantity),
             totalMinor = cost,
         )
     }

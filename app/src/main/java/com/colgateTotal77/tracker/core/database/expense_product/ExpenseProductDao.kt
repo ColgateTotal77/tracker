@@ -15,6 +15,14 @@ interface ExpenseProductDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(expenseProducts: List<ExpenseProductEntity>)
 
+    @Query("""
+        SELECT productId 
+        FROM `expense_products` ep
+        JOIN expenses e on expenseId
+        WHERE barcode = :barcode AND e.marketId = :marketId
+    """)
+    suspend fun getProductIdByBarcode(barcode: String, marketId: Int): Int?
+
     @Update(onConflict = OnConflictStrategy.IGNORE)
     suspend fun update(expenseProduct: ExpenseProductEntity)
 

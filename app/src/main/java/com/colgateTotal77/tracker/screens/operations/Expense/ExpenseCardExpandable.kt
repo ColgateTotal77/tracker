@@ -2,16 +2,13 @@ package com.colgateTotal77.tracker.screens.operations.Expense
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -29,28 +26,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.MeasureUnit
 import com.colgateTotal77.tracker.core.database.expense.ExpenseWithProducts
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductWithProduct
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.formatTimestamp
-import com.colgateTotal77.tracker.core.getMeasureUnit
 import com.colgateTotal77.tracker.core.ui.ActionDropdownMenu
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import java.text.DecimalFormat
-
-fun formatProductMeasure(quantity: Int, name: String): String {
-    val df = DecimalFormat("#.###")
-    val measureUnit = getMeasureUnit(quantity, name)
-    return when (measureUnit) {
-        MeasureUnit.PIECE -> "${quantity / 1000}x"
-        MeasureUnit.KG -> "${df.format(quantity / 1000.0)} kg"
-        MeasureUnit.G -> "$quantity g"
-    }
-}
 
 @Composable
 fun ExpenseCardExpandable(
@@ -165,7 +149,7 @@ fun ExpenseCardExpandable(
 
                     CustomButton(
                         onClick = {
-                            val nextPosition = (expenseItem.items.maxOfOrNull { it.expenseProduct.position } ?: -1) + 1
+                            val nextPosition = (expenseItem.items.mapNotNull { it.expenseProduct.position }.maxOrNull() ?: -1) + 1
                             onAddExpenseProduct(nextPosition)
                         },
                         buttonText = stringResource(R.string.add_product),

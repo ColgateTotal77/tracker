@@ -28,7 +28,7 @@ data class ExpenseProductEntity(
     val quantity: Int,
     val unitPriceMinor: Long,
     val totalMinor: Long,
-    val position: Int,
+    val position: Int? = null,
 
     @ColumnInfo(defaultValue = "0")
     val isManuallyCreated: Boolean,

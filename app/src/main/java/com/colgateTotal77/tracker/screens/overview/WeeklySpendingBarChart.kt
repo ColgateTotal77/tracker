@@ -24,9 +24,9 @@ import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.vico.BarChart
+import com.colgateTotal77.tracker.core.ui.vico.CeilingKey
 import com.colgateTotal77.tracker.core.ui.vico.DailySum
 import com.colgateTotal77.tracker.core.ui.vico.LabelsKey
-import com.colgateTotal77.tracker.core.ui.vico.MaxValueKey
 import com.colgateTotal77.tracker.core.ui.vico.ValuesKey
 import com.colgateTotal77.tracker.core.ui.vico.buildChartData
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
@@ -55,20 +55,24 @@ fun SpendingBarChart(
     val chartData = buildChartData(data, selectedDateSwitcher)
 
     val modelProducer = remember { CartesianChartModelProducer() }
-    val maxValue = chartData.values.takeLast(if (selectedDateSwitcher == DateSwitchers.Day) 120 else 6).max()
+    val maxValue = chartData.values
+        .takeLast(if (selectedDateSwitcher == DateSwitchers.Day) 30 else 6)
+        .max()
+        .takeIf { it > 0 }
+        ?: chartData.values.lastOrNull { it > 0 }
+        ?: 1L
+    val ceiling = maxOf(maxValue.toDouble(), target) * 1.1
 
     LaunchedEffect(data, selectedDateSwitcher, target) {
         modelProducer.runTransaction {
-            columnModel { series(chartData.values.map { minOf(it, maxValue) }) }
+            columnModel { series(chartData.values.map { minOf(it.toDouble(), ceiling) }) }
             extras {
                 it[ValuesKey] = chartData.values
                 it[LabelsKey] = chartData.labels
-                it[MaxValueKey] = maxValue
+                it[CeilingKey] = ceiling
             }
         }
     }
-
-    Log.d("Temp", chartData.intervals.toString())
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         SingleChoiceSegmentedButtonRow(

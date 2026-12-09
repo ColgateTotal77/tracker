@@ -10,8 +10,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.unit.dp
-import com.colgateTotal77.tracker.core.MeasureUnit
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
+import com.colgateTotal77.tracker.core.enums.PackageUnit
+import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.vico.bottomAxis
 import com.colgateTotal77.tracker.core.ui.vico.rememberMarker
@@ -41,7 +42,7 @@ import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun ProductChart(pricePoints: List<PricePoint>, measureUnit: MeasureUnit) {
+fun ProductChart(pricePoints: List<PricePoint>, packageUnit: PackageUnit) {
     val modelProducer = remember { CartesianChartModelProducer() }
 
     LaunchedEffect(pricePoints) {
@@ -72,7 +73,7 @@ fun ProductChart(pricePoints: List<PricePoint>, measureUnit: MeasureUnit) {
                 append(formatMoney((entry.y * 100).toInt()))
                 if (point == null) return@buildString
                 append(" · ")
-                append(formatChartProductMeasure(measureUnit, point.quantity))
+                append(formatProductMeasure(packageUnit, point.quantity))
                 append(" · ")
                 append(dateTimeFormatter.format(Date(point.date)))
             }

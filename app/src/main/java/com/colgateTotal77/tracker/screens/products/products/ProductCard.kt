@@ -2,16 +2,13 @@ package com.colgateTotal77.tracker.screens.products.products
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Archive
@@ -23,9 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,36 +29,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.MeasureUnit
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
 import com.colgateTotal77.tracker.core.database.product.ProductFromQuery
+import com.colgateTotal77.tracker.core.database.product.quantityUnit
+import com.colgateTotal77.tracker.core.enums.PackageUnit
+import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
-import com.colgateTotal77.tracker.core.getMeasureUnit
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import java.text.DecimalFormat
-
-fun formatProductMeasure(measureUnit: MeasureUnit, quantity: Int): String {
-    val df = DecimalFormat("#.###")
-    return when (measureUnit) {
-        MeasureUnit.PIECE -> "Bought ${quantity / 1000}x times"
-        MeasureUnit.KG -> "${df.format(quantity / 1000.0)} kg"
-        MeasureUnit.G -> "$quantity g"
-    }
-}
-
-fun formatChartProductMeasure(measureUnit: MeasureUnit, quantity: Int): String {
-    val df = DecimalFormat("#.###")
-    return when (measureUnit) {
-        MeasureUnit.PIECE -> "×${quantity / 1000}"
-        MeasureUnit.KG -> "${df.format(quantity / 1000.0)} kg"
-        MeasureUnit.G -> "$quantity g"
-    }
-}
 
 @Composable
 fun ProductCard(
@@ -81,8 +58,6 @@ fun ProductCard(
         if (isExpanded) onGetProductHistory(product.id)
         else flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = emptyList())
-
-    val measureUnit = getMeasureUnit(productFromQuery.purchaseCount, product.alias)
 
     CardWrapper(contentPadding = PaddingValues(0.dp)) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -108,14 +83,14 @@ fun ProductCard(
                     verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
                 ) {
                     Text(
-                        text = product.alias,
+                        text = product.displayName,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = formatProductMeasure(measureUnit, productFromQuery.purchaseCount),
+                        text = formatProductMeasure(product.quantityUnit(), productFromQuery.purchaseCount),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -157,7 +132,7 @@ fun ProductCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        ProductChart(pricePoints, measureUnit);
+                        ProductChart(pricePoints, product.quantityUnit())
                     }
 
                     Row(

@@ -31,6 +31,7 @@ import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductEntity
 import com.colgateTotal77.tracker.core.enums.ExpenseStatus
 import androidx.paging.map
+import com.colgateTotal77.tracker.core.ProductClassifier
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
 import com.colgateTotal77.tracker.core.database.market.MarketChoice
 import com.colgateTotal77.tracker.core.database.product.ProductChoice
@@ -38,11 +39,15 @@ import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductDraft
 import com.colgateTotal77.tracker.core.database.market_tins.MarketTinEntity
 import com.colgateTotal77.tracker.core.database.operation.OperationWithDetails
+import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.enums.endMillis
+import com.colgateTotal77.tracker.core.enums.getPackData
+import com.colgateTotal77.tracker.core.enums.isWeight
+import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalItem
 import com.colgateTotal77.tracker.screens.overview.OverviewPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,9 +57,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlin.collections.ifEmpty
+import kotlin.collections.map
 
 class OperationsViewModel(
     private val database: AppDatabase,
+    private val classifier: ProductClassifier,
     overviewPreferencesRepository: OverviewPreferences,
 ) : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
@@ -172,13 +179,33 @@ class OperationsViewModel(
         }
     }
 
+    suspend fun getOrCreateProduct(name: String, product: ProductEntity): Int {
+        val normalized = ProductNameNormalizer.normalize(name)
+        val productAliasDao = database.productAliasDao()
+        val productDao = database.productDao()
+
+        productAliasDao.getProductIdByNormalizedName(normalized)?.let { id ->
+            productDao.restoreById(id)
+            return id
+        }
+
+        val id = productDao.insert(product).toInt()
+        productAliasDao.insertIgnore(
+            ProductAliasEntity(
+                normalizedName = normalized,
+                productId = id,
+                alias = name
+            )
+        )
+        return id
+    }
+
     fun addExpense(expense: ExpenseDraft, onCallback: (id: Int, market: MarketEntity?) -> Unit) {
         launchWithToast(
             error = R.string.toast_save_expense_failed,
             success = R.string.toast_receipt_added.takeIf { expense.source == ExpenseSource.QR_CODE },
         ) {
             val (expenseId, marketId) = database.withTransaction {
-                val productDao = database.productDao()
                 val now = System.currentTimeMillis()
 
                 val marketId: Int? = getMarketIdFromMarketChoice(expense.market)
@@ -207,49 +234,51 @@ class OperationsViewModel(
                     throw ToastFailure(R.string.toast_duplicate_receipt)
                 }
 
-                val distinctProducts = expense.items.associateBy { item ->
-                    val name = item.name
-                    val normalizedName = ProductNameNormalizer.normalize(name)
-                    normalizedName
-                }
-                if (distinctProducts.isEmpty()) return@withTransaction expenseId.toInt() to marketId
+                if (expense.items.isEmpty()) return@withTransaction expenseId.toInt() to marketId
 
-                val newProducts = distinctProducts.map { (normalizedName, item) ->
-                    ProductEntity(
-                        normalizedName = normalizedName,
-                        alias = item.name!!,
-                        lastPrice = item.unitPriceMinor,
-                        createdAt = now,
-                        updatedAt = now
+                val productAliasDao = database.productAliasDao()
+
+                expense.items.forEach { item ->
+                    val normalizedName = ProductNameNormalizer.normalize(item.name)
+                    var productId =
+                        item.barcode?.takeIf { it.isNotBlank() && marketId != null }
+                            ?.let { database.expenseProductDao().getProductIdByBarcode(it, marketId!!) }
+                            ?: productAliasDao.getProductIdByNormalizedName(normalizedName)
+                            ?: productAliasDao.findMatch(item.packageUnit, item.packageAmount, item.name)
+                            ?: 0
+
+                    if (productId == 0) {
+                        productId = getOrCreateProduct(
+                            item.name,
+                            ProductEntity(
+                                displayName = item.displayName,
+                                packageUnit = item.packageUnit,
+                                packageAmount = item.packageAmount,
+                                isWeighted = item.isWeight,
+                                category = classifier.classify(item.name),
+                                lastPrice = item.unitPriceMinor,
+                                createdAt = now,
+                                updatedAt = now
+                            )
+                        )
+                    } else {
+                        database.productDao().restoreById(productId)
+                        productAliasDao.insertIgnore(ProductAliasEntity(normalizedName = normalizedName, productId = productId, alias = item.name))
+                    }
+
+                    database.expenseProductDao().insert(
+                        ExpenseProductEntity(
+                            expenseId = expenseId.toInt(),
+                            productId = productId,
+                            quantity = item.quantity,
+                            unitPriceMinor = item.unitPriceMinor,
+                            totalMinor = item.totalMinor,
+                            position = item.position,
+                            isManuallyCreated = false,
+                            barcode = item.barcode
+                        )
                     )
                 }
-                productDao.insertAllOrRestore(newProducts)
-
-                val productNames = distinctProducts.keys.toList()
-                val fetchedProducts = productDao.getByNormalizedNames(productNames)
-
-                val productIdMap = fetchedProducts.associate { it.normalizedName to it.id }
-
-                val expenseProducts = expense.items.mapIndexedNotNull { index, item ->
-                    val name = item.name
-                    val normalizedName = ProductNameNormalizer.normalize(name)
-
-                    val productId = productIdMap[normalizedName] ?: return@mapIndexedNotNull null
-
-                    ExpenseProductEntity(
-                        expenseId = expenseId.toInt(),
-                        productId = productId,
-                        quantity = item.quantity,
-                        unitPriceMinor = item.unitPriceMinor,
-                        totalMinor = item.totalMinor ?: (item.unitPriceMinor * item.quantity),
-                        position = item.position ?: index,
-                        isManuallyCreated = false,
-                        barcode = item.barcode
-                    )
-                }
-
-                if (expenseProducts.isEmpty()) return@withTransaction expenseId.toInt() to marketId
-                database.expenseProductDao().insertAll(expenseProducts)
 
                 expenseId.toInt() to marketId
             }
@@ -259,6 +288,7 @@ class OperationsViewModel(
             onCallback(expenseId, market)
         }
     }
+
     fun renameMarket(market: MarketEntity) {
         launchWithToast(R.string.toast_save_market_failed) {
             database.marketDao().update(market)
@@ -289,7 +319,6 @@ class OperationsViewModel(
 
     fun addExpenseProduct(expenseProduct: ExpenseProductDraft, productChoice: ProductChoice) {
         launchWithToast(R.string.toast_save_expense_product_failed) {
-            val productDao = database.productDao()
             val now = System.currentTimeMillis()
 
             database.withTransaction {
@@ -298,17 +327,24 @@ class OperationsViewModel(
                     is ProductChoice.New -> {
                         val normalizedName = ProductNameNormalizer.normalize(productChoice.alias)
 
-                        productDao.insertOrRestore(
-                            ProductEntity(
-                                normalizedName = normalizedName,
-                                alias = productChoice.alias.trim(),
-                                lastPrice = expenseProduct.unitPriceMinor,
-                                createdAt = now,
-                                updatedAt = now,
+                        val productAliasDao = database.productAliasDao()
+                        val parsedPackage = productChoice.alias.getPackData()
+                        productAliasDao.getProductIdByNormalizedName(normalizedName)
+                            ?: getOrCreateProduct(
+                                productChoice.alias,
+                                ProductEntity(
+                                    displayName = productChoice.alias.removeRange(parsedPackage.range),
+                                    packageUnit = parsedPackage.unit,
+                                    packageAmount = parsedPackage.amount,
+                                    isWeighted = productChoice.alias.isWeight(expenseProduct.quantity),
+                                    category = classifier.classify(productChoice.alias),
+                                    lastPrice = expenseProduct.unitPriceMinor,
+                                    createdAt = now,
+                                    updatedAt = now,
+                                )
                             )
-                        )
 
-                        productDao.getByNormalizedName(normalizedName)?.id
+                        productAliasDao.getProductIdByNormalizedName(normalizedName)
                             ?: throw ToastFailure(R.string.toast_save_expense_product_failed)
                     }
                 }
@@ -336,7 +372,7 @@ class OperationsViewModel(
         launchWithToast(R.string.toast_save_expense_product_failed) {
             database.withTransaction {
                 database.expenseProductDao().update(expenseProduct)
-                database.productDao().updateAlliesById(expenseProduct.productId, alias)
+                database.productDao().updateDisplayNameById(expenseProduct.productId, alias)
             }
         }
     }
@@ -450,6 +486,7 @@ class OperationsViewModel(
                 val application = (this[APPLICATION_KEY] as TrackerApplication)
                 OperationsViewModel(
                     application.database,
+                    classifier = application.productClassifier,
                     overviewPreferencesRepository = application.overviewPreferencesRepository,
                 )
             }

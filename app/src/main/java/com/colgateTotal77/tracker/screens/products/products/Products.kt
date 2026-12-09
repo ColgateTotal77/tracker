@@ -155,8 +155,7 @@ fun Products(
 
                     viewModel.insertProduct(
                         ProductEntity(
-                            normalizedName = ProductNameNormalizer.normalize(name),
-                            alias = name,
+                            displayName = name,
                             lastPrice = 0,
                             createdAt = now,
                             updatedAt = now,
@@ -171,10 +170,10 @@ fun Products(
             EditProductModal(
                 product = selectedProduct!!,
                 onDismiss = { isEditProductModalOpen = false },
-                onUpdate = { alias ->
+                onUpdate = { displayName ->
                     viewModel.updateProduct(
                         selectedProduct!!.copy(
-                            alias = alias
+                            displayName = displayName
                         )
                     )
                     isEditProductModalOpen = false
@@ -185,7 +184,7 @@ fun Products(
         if (isArchiveProductModalOpen) {
             OneActionModal(
                 title = stringResource(R.string.archive_product),
-                mainText = stringResource(R.string.confirm_archive_product, selectedProduct!!.alias),
+                mainText = stringResource(R.string.confirm_archive_product, selectedProduct!!.displayName),
                 actionButtonText = stringResource(R.string.archive_product),
                 onDismiss = { isArchiveProductModalOpen = false },
                 onAction = {

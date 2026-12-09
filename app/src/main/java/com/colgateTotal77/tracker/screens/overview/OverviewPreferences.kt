@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class ProgressBarPreferences(
-    var target: Double = 1000.0,
+    var target: Double = 100000.0,
 )
 
 @Serializable

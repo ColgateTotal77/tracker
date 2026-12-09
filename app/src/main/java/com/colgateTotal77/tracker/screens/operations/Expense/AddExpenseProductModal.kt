@@ -19,11 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.MeasureUnit
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
-import com.colgateTotal77.tracker.core.convertQuantityString
 import com.colgateTotal77.tracker.core.database.product.ProductChoice
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
+import com.colgateTotal77.tracker.core.enums.PackageUnit
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
@@ -43,7 +42,7 @@ fun AddExpenseProductModal(
     var dropdownTouched by remember { mutableStateOf(false) }
     var selectedProduct by remember { mutableStateOf<ProductEntity?>(null) }
     var unitPriceInput by remember { mutableStateOf("") }
-    var selectedUnit by remember { mutableStateOf(MeasureUnit.PIECE) }
+    var selectedUnit by remember { mutableStateOf(PackageUnit.PCS) }
     var quantityInput by remember { mutableStateOf("1") }
     var isProductInputOpen by remember { mutableStateOf(false) }
 
@@ -65,7 +64,7 @@ fun AddExpenseProductModal(
                     items = products,
                     itemName = stringResource(R.string.product),
                     inputLabel = stringResource(R.string.new_product_name),
-                    itemText = { it?.alias ?: ""},
+                    itemText = { it?.displayName ?: ""},
                     selected = selectedProduct,
                     onSelect = {
                         selectedProduct = it
@@ -76,11 +75,9 @@ fun AddExpenseProductModal(
                         val normalizedName = ProductNameNormalizer.normalize(newName)
 
                         selectedProduct = products.find {
-                            it.normalizedName == normalizedName ||
-                                    ProductNameNormalizer.normalize(it.alias) == normalizedName
+                            ProductNameNormalizer.normalize(it.displayName) == normalizedName
                         } ?: ProductEntity(
-                            normalizedName = normalizedName,
-                            alias = newName,
+                            displayName = newName,
                             lastPrice = 0,
                             createdAt = 0,
                             updatedAt = 0,
@@ -104,9 +101,8 @@ fun AddExpenseProductModal(
                     value = quantityInput,
                     onValueChange = { quantityInput = it },
                     selectedInDropdown = selectedUnit,
-                    dropdownItems = MeasureUnit.entries,
+                    dropdownItems = PackageUnit.entries,
                     onDropdownSelect = { newUnit ->
-                        quantityInput = convertQuantityString(quantityInput, selectedUnit, newUnit)
                         selectedUnit = newUnit
                     },
                     dropdownItemText = { it.label },
@@ -125,22 +121,19 @@ fun AddExpenseProductModal(
                 CustomButton(
                     onClick = {
                         val productChoice =
-                            if (selectedProduct?.id == 0) ProductChoice.New(selectedProduct!!.alias)
+                            if (selectedProduct?.id == 0) ProductChoice.New(selectedProduct!!.displayName)
                             else ProductChoice.Existing(selectedProduct!!)
 
                         val rawQuantity = quantityInput.toDoubleOrNull() ?: return@CustomButton
                         val unitPriceMinor = parseInputToMinor(unitPriceInput) ?: return@CustomButton
-
-                        val quantity =
-                            if (selectedUnit != MeasureUnit.G) (rawQuantity * 1000).roundToInt()
-                            else rawQuantity.roundToInt()
+                        val quantity = (rawQuantity * 1000).roundToInt()
 
                         if (quantity <= 0 || unitPriceMinor <= 0) return@CustomButton
 
                         onAdd(productChoice, quantity, unitPriceMinor)
                     },
                     buttonText = stringResource(R.string.save_product),
-                    enabled = !selectedProduct?.alias.isNullOrBlank() && !isProductInputOpen,
+                    enabled = !selectedProduct?.displayName.isNullOrBlank() && !isProductInputOpen,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

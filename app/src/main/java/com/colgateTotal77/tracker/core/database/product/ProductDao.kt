@@ -7,6 +7,8 @@ import androidx.room.Update
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Transaction
+import com.colgateTotal77.tracker.core.ProductNameNormalizer
+import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
 import com.colgateTotal77.tracker.core.enums.ProductSort
 import kotlinx.coroutines.flow.Flow
 
@@ -16,8 +18,11 @@ interface ProductDao {
         SELECT * FROM (
             SELECT 
                 p.id, 
-                p.normalizedName, 
-                p.alias,
+                p.displayName,
+                p.packageUnit,
+                p.packageAmount,
+                p.isWeighted,
+                p.category,
                 p.lastPrice,
                 p.lastBought,
                 p.isArchived, 
@@ -29,7 +34,7 @@ interface ProductDao {
             JOIN expense_products ep ON ep.productId = p.id 
             JOIN expenses e ON e.id = ep.expenseId 
             WHERE p.isArchived = 0 
-                AND (:query = '' OR p.normalizedName LIKE '%' || :query || '%')
+                AND (:query = '' OR p.displayName LIKE '%' || :query || '%')
                 AND (:startTime IS NULL OR e.date >= :startTime)
                 AND (:endTime IS NULL OR e.date <= :endTime)
                 AND (:marketIds IS NULL OR e.marketId IN (:marketIds))
@@ -63,29 +68,11 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE isArchived = 0 ORDER BY updatedAt DESC")
     fun getAllActive(): Flow<List<ProductEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertRaw(product: ProductEntity): Long
+    @Query("SELECT * FROM products WHERE id = :id")
+    suspend fun getById(id: Int): ProductEntity
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertAllRaw(products: List<ProductEntity>): List<Long>
-
-    @Transaction
-    suspend fun insertOrRestore(product: ProductEntity) {
-        if (insertRaw(product) != -1L) return
-        restoreByNormalizedName(product.normalizedName)
-    }
-
-    @Transaction
-    suspend fun insertAllOrRestore(products: List<ProductEntity>) {
-        val results = insertAllRaw(products)
-
-        val existingNormalizedNames = results.mapIndexedNotNull { index, resultId ->
-            products[index].normalizedName.takeIf { resultId == -1L }
-        }
-        if (existingNormalizedNames.isEmpty()) return
-
-        restoreByNormalizedNames(existingNormalizedNames)
-    }
+    @Insert
+    suspend fun insert(product: ProductEntity): Long
 
     @Update(onConflict = OnConflictStrategy.IGNORE)
     suspend fun update(product: ProductEntity)
@@ -96,20 +83,8 @@ interface ProductDao {
     @Query("UPDATE products SET isArchived = 0 WHERE id = :id")
     suspend fun restoreById(id: Int)
 
-    @Query("UPDATE products SET isArchived = 0 WHERE normalizedName = :normalizedName")
-    suspend fun restoreByNormalizedName(normalizedName: String)
-
-    @Query("UPDATE products SET isArchived = 0 WHERE normalizedName IN (:normalizedNames)")
-    suspend fun restoreByNormalizedNames(normalizedNames: List<String>)
-
-    @Query("SELECT * FROM `products` WHERE normalizedName = :normalizedName LIMIT 1")
-    suspend fun getByNormalizedName(normalizedName: String): ProductEntity?
-
-    @Query("SELECT * FROM `products` WHERE normalizedName IN (:normalizedNames)")
-    suspend fun getByNormalizedNames(normalizedNames: List<String>): List<ProductEntity>
-
-    @Query("UPDATE products SET alias = :alias WHERE id = :id")
-    suspend fun updateAlliesById(id: Int, alias: String)
+    @Query("UPDATE products SET displayName = :displayName WHERE id = :id")
+    suspend fun updateDisplayNameById(id: Int, displayName: String)
 
     @Query("""
         WITH filteredExpenses AS (
@@ -123,7 +98,7 @@ interface ProductDao {
             JOIN expense_products ep ON ep.productId = p.id 
             JOIN expenses e ON e.id = ep.expenseId 
             WHERE p.isArchived = 0 
-                AND (:query = '' OR p.normalizedName LIKE '%' || :query || '%')
+                AND (:query = '' OR p.displayName LIKE '%' || :query || '%')
                 AND (:startTime IS NULL OR e.date >= :startTime)
                 AND (:endTime IS NULL OR e.date <= :endTime)
                 AND (:marketIds IS NULL OR e.marketId IN (:marketIds))
