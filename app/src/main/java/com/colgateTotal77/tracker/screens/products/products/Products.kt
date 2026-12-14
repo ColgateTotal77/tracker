@@ -46,7 +46,7 @@ fun Products(
 ) {
     var isAddProductModalOpen by remember { mutableStateOf(false) }
     var isEditProductModalOpen by remember { mutableStateOf(false) }
-    var isArchiveProductModalOpen by remember { mutableStateOf(false) }
+    var isDeleteProductModalOpen by remember { mutableStateOf(false) }
     var selectedProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
     val dimensions = LocalDimensions.current
@@ -138,9 +138,9 @@ fun Products(
                             selectedProduct = productFromQuery.product
                             isEditProductModalOpen = true
                         },
-                        onArchive = {
+                        onDelete = {
                             selectedProduct = productFromQuery.product
-                            isArchiveProductModalOpen = true
+                            isDeleteProductModalOpen = true
                         }
                     )
                 }
@@ -150,12 +150,13 @@ fun Products(
         if (isAddProductModalOpen) {
             AddProductModal(
                 onDismiss = { isAddProductModalOpen = false },
-                onAdd = { name ->
+                onAdd = { name, category ->
                     val now = System.currentTimeMillis()
 
                     viewModel.insertProduct(
                         ProductEntity(
                             displayName = name,
+                            category = category,
                             lastPrice = 0,
                             createdAt = now,
                             updatedAt = now,
@@ -181,15 +182,15 @@ fun Products(
             )
         }
 
-        if (isArchiveProductModalOpen) {
+        if (isDeleteProductModalOpen) {
             OneActionModal(
-                title = stringResource(R.string.archive_product),
-                mainText = stringResource(R.string.confirm_archive_product, selectedProduct!!.displayName),
-                actionButtonText = stringResource(R.string.archive_product),
-                onDismiss = { isArchiveProductModalOpen = false },
+                title = stringResource(R.string.delete_product),
+                mainText = stringResource(R.string.confirm_delete_product, selectedProduct!!.displayName),
+                actionButtonText = stringResource(R.string.delete_product),
+                onDismiss = { isDeleteProductModalOpen = false },
                 onAction = {
-                    viewModel.archiveProductById(selectedProduct!!.id)
-                    isArchiveProductModalOpen = false
+                    viewModel.deleteProductById(selectedProduct!!.id)
+                    isDeleteProductModalOpen = false
                 }
             )
         }

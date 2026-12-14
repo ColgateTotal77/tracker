@@ -46,10 +46,9 @@ import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.DropdownInput
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
 import com.colgateTotal77.tracker.screens.operations.Camera.Camera
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import androidx.compose.ui.platform.LocalLocale
+import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.ui.DatePickerModal
+import java.time.LocalDate
 
 @Composable
 fun AddExpenseModal(
@@ -57,12 +56,18 @@ fun AddExpenseModal(
     onDismiss: () -> Unit,
     onAdd: (ExpenseDraft) -> Unit,
 ) {
+    val dimensions = LocalDimensions.current
+    val context = LocalContext.current
+
+    var isDatePickerOpen by remember { mutableStateOf(false) }
+
     var dropdownTouched by remember { mutableStateOf(false) }
     var isCameraOpen by remember { mutableStateOf(false) }
     var amountInput by remember { mutableStateOf("0") }
     var currency by remember { mutableStateOf(Currency.UAH) }
     var selectedMarket by remember { mutableStateOf<MarketEntity?>(null) }
     var isMarketInputOpen by remember { mutableStateOf(false) }
+    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
     val displayMarkets = remember(markets, selectedMarket) {
         val updatedMarkets = markets.map {
@@ -76,21 +81,6 @@ fun AddExpenseModal(
         if (selectedMarket?.id == 0 && updatedMarkets.none { it.id == 0 }) validMarkets + selectedMarket!!
         else validMarkets
     }
-
-    val formatter = SimpleDateFormat("ddMMyyyyHHmm", LocalLocale.current.platformLocale)
-    var dateTimeInput by remember { mutableStateOf(formatter.format(Date())) }
-    val isDateValid = remember(dateTimeInput) {
-        dateTimeInput.length == 12 && try {
-            val formatter = SimpleDateFormat("ddMMyyyyHHmm", Locale.getDefault())
-            formatter.isLenient = false
-            formatter.parse(dateTimeInput) != null
-        } catch (e: Exception) {
-            false
-        }
-    }
-
-    val dimensions = LocalDimensions.current
-    val context = LocalContext.current
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -166,9 +156,8 @@ fun AddExpenseModal(
                 )
 
                 DateTimeInputField(
-                    value = dateTimeInput,
-                    onValueChange = { dateTimeInput = it },
-                    isError = dateTimeInput.length == 12 && !isDateValid,
+                    value = selectedDate,
+                    onDatePickerModalOpen = { isDatePickerOpen = true }
                 )
 
                 CustomButton(
@@ -183,18 +172,26 @@ fun AddExpenseModal(
                                     else -> MarketChoice.None
                                 }
                             } ?: MarketChoice.None,
-                            date = formatter.parse(dateTimeInput)!!.time,
+                            date = selectedDate.startMillis(),
                             source = ExpenseSource.MANUAL,
                         )
 
                         onAdd(expenseDraft)
                     },
-                    enabled = !isMarketInputOpen && isDateValid,
+                    enabled = !isMarketInputOpen,
                     buttonText = stringResource(R.string.save_expense),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
+    }
+
+    if (isDatePickerOpen) {
+        DatePickerModal(
+            selectedDate = selectedDate,
+            onConfirm = { newDate -> selectedDate = newDate },
+            onDismiss = { isDatePickerOpen = false }
+        )
     }
 
     if (isCameraOpen) {

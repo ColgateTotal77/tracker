@@ -78,6 +78,7 @@ class ProductsViewModel(
                     minPrice = filters.minPrice,
                     maxPrice = filters.maxPrice,
                     marketIds = filters.marketIds.toList().ifEmpty { null },
+                    categories = filters.categories.toList().ifEmpty { null },
                 )
             }
         ).flow
@@ -148,15 +149,11 @@ class ProductsViewModel(
         }
     }
 
-    fun archiveProductById(id: Int) {
-        launchWithToast(R.string.toast_archive_product_failed, R.string.toast_product_archived) {
-            database.productDao().archiveById(id)
-        }
-    }
-
-    fun restoreProductById(id: Int) {
-        launchWithToast(R.string.toast_restore_product_failed, R.string.toast_product_restored) {
-            database.productDao().restoreById(id)
+    fun deleteProductById(id: Int) {
+        launchWithToast(R.string.toast_delete_product_failed, R.string.toast_product_deleted) {
+            val productDao = database.productDao()
+            if (productDao.existsExpenseProductsForProductId(id)) productDao.archiveById(id)
+            else productDao.deleteById(id)
         }
     }
 

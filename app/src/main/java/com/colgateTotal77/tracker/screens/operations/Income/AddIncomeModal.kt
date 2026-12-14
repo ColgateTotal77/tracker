@@ -19,17 +19,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
+import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.LocalDate
 
 @Composable
 fun AddIncomeModal(
@@ -39,20 +39,11 @@ fun AddIncomeModal(
     val dimensions = LocalDimensions.current
     val context = LocalContext.current
 
+    var isDatePickerOpen by remember { mutableStateOf(false) }
+
     var amountInput by remember { mutableStateOf("0") }
     var currency by remember { mutableStateOf(Currency.UAH) }
-
-    val formatter = SimpleDateFormat("ddMMyyyyHHmm", Locale.getDefault())
-    var dateTimeInput by remember { mutableStateOf(formatter.format(Date())) }
-    val isDateValid = remember(dateTimeInput) {
-        dateTimeInput.length == 12 && try {
-            val formatter = SimpleDateFormat("ddMMyyyyHHmm", Locale.getDefault())
-            formatter.isLenient = false
-            formatter.parse(dateTimeInput) != null
-        } catch (e: Exception) {
-            false
-        }
-    }
+    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
     var dropdownTouched by remember { mutableStateOf(false) }
 
@@ -86,22 +77,28 @@ fun AddIncomeModal(
                 )
 
                 DateTimeInputField(
-                    value = dateTimeInput,
-                    onValueChange = { dateTimeInput = it },
-                    isError = dateTimeInput.length == 12 && !isDateValid,
+                    value = selectedDate,
+                    onDatePickerModalOpen = { isDatePickerOpen = true },
                 )
 
                 CustomButton(
                     onClick = {
                         val amount = amountMinor ?: return@CustomButton
-                        val date = formatter.parse(dateTimeInput)!!.time
-                        onAdd(amount, currency, date)
+                        onAdd(amount, currency, selectedDate.startMillis())
                     },
                     buttonText = stringResource(R.string.save_income),
-                    enabled = amountMinor != null && isDateValid,
+                    enabled = amountMinor != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
+    }
+
+    if (isDatePickerOpen) {
+        DatePickerModal(
+            selectedDate = selectedDate,
+            onConfirm = { newDate -> selectedDate = newDate },
+            onDismiss = { isDatePickerOpen = false }
+        )
     }
 }

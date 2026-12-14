@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
+import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
@@ -38,6 +39,7 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 data class ProductFilters(
     val marketIds: Set<Int> = emptySet(),
+    val categories: Set<Category> = emptySet(),
     val maxPrice: Long? = null,
     val minPrice: Long? = null,
 )
@@ -51,6 +53,7 @@ fun FilterModal(
 ) {
     var dropdownTouched by remember { mutableStateOf(false) }
     var selectedMarketIds by remember { mutableStateOf(filters.marketIds) }
+    var selectedCategories by remember { mutableStateOf(filters.categories) }
     var minPrice by remember { mutableStateOf(filters.minPrice?.let { formatMoney(it) }.orEmpty()) }
     var maxPrice by remember { mutableStateOf(filters.maxPrice?.let { formatMoney(it) }.orEmpty()) }
 
@@ -75,6 +78,7 @@ fun FilterModal(
                     CustomIconButton(
                         onClick = {
                             selectedMarketIds = emptySet()
+                            selectedCategories = emptySet()
                             minPrice = filters.minPrice?.let { formatMoney(it) }.orEmpty()
                             maxPrice = filters.maxPrice?.let { formatMoney(it) }.orEmpty()
                         }
@@ -91,6 +95,16 @@ fun FilterModal(
                     itemText = { it.name.orEmpty().ifBlank { resources.getString(R.string.unnamed_market, it.id) } },
                     itemName = stringResource(R.string.markets),
                     onSelectionChange = { selectedMarketIds = it },
+                )
+
+                DropdownMultiSelect(
+                    onTouchChange = { dropdownTouched = it },
+                    items = Category.entries,
+                    selectedKeys = selectedCategories,
+                    key = { it },
+                    itemText = { resources.getString(it.labelRes) },
+                    itemName = stringResource(R.string.category),
+                    onSelectionChange = { selectedCategories = it },
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)) {
@@ -115,6 +129,7 @@ fun FilterModal(
                     onClick = {
                         val newFilters = ProductFilters(
                             marketIds = selectedMarketIds,
+                            categories = selectedCategories,
                             minPrice = parseInputToMinor(minPrice),
                             maxPrice = parseInputToMinor(maxPrice)
                         )

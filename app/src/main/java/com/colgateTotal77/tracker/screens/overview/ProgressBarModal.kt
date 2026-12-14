@@ -36,7 +36,6 @@ fun ProgressBarModal(
     var amountInput by remember { mutableStateOf(if (settings.target > 0) (settings.target / 100).toString() else "") }
 
     val dimensions = LocalDimensions.current
-    val context = LocalContext.current
 
     AppModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -60,7 +59,7 @@ fun ProgressBarModal(
                 CustomButton(
                     onClick = {
                         onProgressBarPreferences(
-                            ProgressBarPreferences((parseInputToMinor(amountInput) ?: 0L).toDouble(),)
+                            ProgressBarPreferences(parseInputToMinor(amountInput) ?: 1L)
                         )
                     },
                     buttonText = stringResource(R.string.save_progress),

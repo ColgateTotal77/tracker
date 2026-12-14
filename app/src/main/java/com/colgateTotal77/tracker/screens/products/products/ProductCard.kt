@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.HorizontalDivider
@@ -49,7 +49,7 @@ fun ProductCard(
     onExpandedChange: () -> Unit,
     onGetProductHistory: (id: Int) -> Flow<List<PricePoint>>,
     onEdit: () -> Unit,
-    onArchive: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val product = productFromQuery.product
     val dimensions = LocalDimensions.current
@@ -147,9 +147,9 @@ fun ProductCard(
                         )
 
                         CustomButton(
-                            onClick = onArchive,
-                            buttonText = stringResource(R.string.archive_product),
-                            icon = Icons.Rounded.Archive,
+                            onClick = onDelete,
+                            buttonText = stringResource(R.string.delete_product),
+                            icon = Icons.Rounded.Delete,
                             modifier = Modifier.weight(1f)
                         )
                     }

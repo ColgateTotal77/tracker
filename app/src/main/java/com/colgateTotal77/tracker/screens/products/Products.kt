@@ -44,17 +44,18 @@ import com.colgateTotal77.tracker.screens.products.products.Products
 
 @Composable
 fun ProductsScreen(
+    selectedTab: Int,
+    setSelectedTab: (index: Int) -> Unit,
     changeTab: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
     productsViewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory),
     marketsViewModel: MarketsViewModel = viewModel(factory = MarketsViewModel.Factory)
 ) {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
     val options = listOf(R.string.tab_products, R.string.markets)
 
     val dimensions = LocalDimensions.current
 
-    val searchQuery by (if (selected == 0) productsViewModel.searchQuery else marketsViewModel.searchQuery).collectAsStateWithLifecycle()
+    val searchQuery by (if (selectedTab == 0) productsViewModel.searchQuery else marketsViewModel.searchQuery).collectAsStateWithLifecycle()
     val currentSort by productsViewModel.sortBy.collectAsState()
     var isFilterModalOpen by remember { mutableStateOf(false) }
 
@@ -63,7 +64,7 @@ fun ProductsScreen(
     val operationsViewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory)
 
     Box(modifier.fillMaxSize()) {
-        if (selected == 0) Products(
+        if (selectedTab == 0) Products(
             isFilterModalOpen,
             { it: Boolean -> isFilterModalOpen = it },
             viewModel = productsViewModel
@@ -94,8 +95,8 @@ fun ProductsScreen(
                 ) {
                     options.forEachIndexed { index, label ->
                         SegmentedButton(
-                            selected = selected == index,
-                            onClick = { selected = index },
+                            selected = selectedTab == index,
+                            onClick = { setSelectedTab(index) },
                             shape = SegmentedButtonDefaults.itemShape(
                                 index,
                                 options.size,
@@ -111,7 +112,7 @@ fun ProductsScreen(
                 }
             }
 
-            if (selected == 0) Toolbar(
+            if (selectedTab == 0) Toolbar(
                 searchQuery = searchQuery,
                 onSearchChange = { productsViewModel.onSearchQueryChanged(it) },
                 placeholder = stringResource(R.string.search_products),

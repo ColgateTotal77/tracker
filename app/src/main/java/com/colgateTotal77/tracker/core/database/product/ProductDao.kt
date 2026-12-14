@@ -6,9 +6,11 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.paging.PagingSource
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Transaction
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
+import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.enums.ProductSort
 import kotlinx.coroutines.flow.Flow
 
@@ -38,6 +40,7 @@ interface ProductDao {
                 AND (:startTime IS NULL OR e.date >= :startTime)
                 AND (:endTime IS NULL OR e.date <= :endTime)
                 AND (:marketIds IS NULL OR e.marketId IN (:marketIds))
+                AND (:categories IS NULL OR p.category IN (:categories))
             GROUP BY p.id
         )
         WHERE (:minPrice IS NULL OR lastPrice >= :minPrice)
@@ -63,6 +66,7 @@ interface ProductDao {
         minPrice: Long? = null,
         maxPrice: Long? = null,
         marketIds: List<Int>? = null,
+        categories: List<Category>? = null,
     ): PagingSource<Int, ProductFromQuery>
 
     @Query("SELECT * FROM products WHERE isArchived = 0 ORDER BY updatedAt DESC")
@@ -77,11 +81,18 @@ interface ProductDao {
     @Update(onConflict = OnConflictStrategy.IGNORE)
     suspend fun update(product: ProductEntity)
 
+
+    @Query("SELECT EXISTS(SELECT 1 FROM expense_products WHERE productId = :id)")
+    suspend fun existsExpenseProductsForProductId(id: Int): Boolean
+
     @Query("UPDATE products SET isArchived = 1 WHERE id = :id")
     suspend fun archiveById(id: Int)
 
     @Query("UPDATE products SET isArchived = 0 WHERE id = :id")
     suspend fun restoreById(id: Int)
+
+    @Query("DELETE FROM `expenses` WHERE id = :id")
+    suspend fun deleteById(id: Int)
 
     @Query("UPDATE products SET displayName = :displayName WHERE id = :id")
     suspend fun updateDisplayNameById(id: Int, displayName: String)
@@ -154,4 +165,23 @@ interface ProductDao {
         ORDER BY e.date ASC
     """)
     fun getHistoryById(id: Int): Flow<List<PricePoint>>
+
+    data class CategoryFromQuery(
+        val category: Category,
+        val spentMinor: Long
+    )
+
+    @Query("""
+        SELECT 
+            p.category,
+            CAST(SUM(ep.quantity * ep.unitPriceMinor * e.currencyChangeRate) / 1000 AS INTEGER) AS spentMinor
+        FROM expense_products ep
+        JOIN products p ON p.id = ep.productId
+        JOIN expenses e ON e.id = ep.expenseId
+        WHERE e.date BETWEEN :startTime AND :endTime
+        GROUP BY p.category
+        ORDER BY spentMinor DESC
+        LIMIT 3
+    """)
+    fun getTopCategoryBySpending(startTime: Long, endTime: Long): Flow<List<CategoryFromQuery>>
 }

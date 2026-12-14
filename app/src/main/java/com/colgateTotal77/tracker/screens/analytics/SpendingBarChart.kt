@@ -1,6 +1,5 @@
-package com.colgateTotal77.tracker.screens.overview
+package com.colgateTotal77.tracker.screens.analytics
 
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize

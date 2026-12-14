@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,9 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.ui.outerShadow
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
+import com.colgateTotal77.tracker.screens.analytics.Analytics
 import com.colgateTotal77.tracker.screens.operations.Operations
 import com.colgateTotal77.tracker.screens.overview.Overview
 import com.colgateTotal77.tracker.screens.products.ProductsScreen
@@ -50,6 +49,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun NavBar() {
+    var selectedProductsTab by rememberSaveable { mutableIntStateOf(0) }
+
     val dimensions = LocalDimensions.current
 
     val items = listOf(
@@ -68,7 +69,10 @@ fun NavBar() {
     val pagerState = rememberPagerState(pageCount = { items.size })
     val coroutineScope = rememberCoroutineScope()
 
-    val changeTab: (Int) -> Unit = { index -> coroutineScope.launch { pagerState.animateScrollToPage(index) } }
+    val changeTab: (Int) -> Unit = { index -> coroutineScope.launch {
+        if (index == 2) selectedProductsTab = 0
+        pagerState.animateScrollToPage(index)
+    } }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold { paddingValues ->
@@ -89,21 +93,16 @@ fun NavBar() {
                     )
 
                     2 -> ProductsScreen(
+                        selectedTab = selectedProductsTab,
+                        setSelectedTab = { index -> selectedProductsTab = index },
                         changeTab = { index -> changeTab(index) },
                         modifier = contentModifier
                     )
 
-                    3 -> Box(
-                        modifier = contentModifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.screen_name,
-                                stringResource(items[pageIndex])
-                            )
-                        )
-                    }
+                    3 -> Analytics(
+                        changeTab = { index -> changeTab(index) },
+                        modifier = contentModifier
+                    )
                 }
             }
         }

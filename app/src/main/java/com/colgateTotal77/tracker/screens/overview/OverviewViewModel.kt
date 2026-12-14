@@ -11,22 +11,20 @@ import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.ui.launchWithToast
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import com.colgateTotal77.tracker.core.database.AppDatabase
+import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.CurrencyBalance
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
-import com.colgateTotal77.tracker.core.database.operation.CurrencyBalance
 import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.IncomeType
+import com.colgateTotal77.tracker.core.enums.endMillis
+import com.colgateTotal77.tracker.core.enums.getEndDate
 import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.enums.getStartDate
-import com.colgateTotal77.tracker.core.ui.ProgressBarState
-import com.colgateTotal77.tracker.core.ui.vico.DailySum
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
-import kotlin.math.roundToLong
+import java.time.LocalDate
 
 class OverviewViewModel(
     private val database: AppDatabase,
@@ -40,27 +38,45 @@ class OverviewViewModel(
             initialValue = emptyList(),
         )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val progressBarState: StateFlow<ProgressBarState> = preferencesRepository.progressBarSettingsFlow
-        .flatMapLatest { settings ->
-            val spendingFlow = database.expenseDao().getTotalSpendingFlow(DateSwitchers.Month.getStartDate().startMillis())
-            combine(
-                spendingFlow,
-                preferencesRepository.exchangeRateFlow,
-            ) { spending, rates ->
-                ProgressBarState(
-                    settings = settings,
-                    currentSpending = calculateBudget(
-                        rates.exchangeRatesMap,
-                        spending.associate { it.currency to it.amountMinor },
-                    ).roundToLong(),
-                )
-            }
-        }
+    val progressBarState: StateFlow<ProgressState> = run {
+        val today = LocalDate.now()
+        val monthStart = today.withDayOfMonth(1)
+
+        val currentSpending = database.expenseDao().getSpending(
+            monthStart.startMillis(),
+            today.endMillis(),
+        )
+        val previousMonthSpending = database.expenseDao().getSpending(
+            monthStart.minusMonths(1).startMillis(),
+            today.minusMonths(1).endMillis(),
+        )
+
+        combine(
+            preferencesRepository.progressBarSettingsFlow,
+            currentSpending,
+            previousMonthSpending,
+        ) { settings, currentSpending, previousMonthSpending ->
+            ProgressState(
+                settings = settings,
+                currentSpending = currentSpending,
+                previousMonthSpending = previousMonthSpending,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ProgressState(),
+        )
+    }
+
+    val topCategoryBySpending = database.productDao()
+        .getTopCategoryBySpending(
+            DateSwitchers.Month.getStartDate().startMillis(),
+            DateSwitchers.Month.getEndDate().endMillis(),
+        )
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ProgressBarState()
+            initialValue = emptyList(),
         )
 
     fun updateProgressBarPreferences(settings: ProgressBarPreferences) {
@@ -69,7 +85,11 @@ class OverviewViewModel(
         }
     }
 
-    val exchangeRates = preferencesRepository.exchangeRateFlow
+    val exchangeRates = preferencesRepository.exchangeRateFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ExchangeRatesPreferences(),
+    )
 
     val balances = database.operationDao().getBalance().map { balances ->
         balances.associate { it.currency to it.amountMinor }
@@ -99,13 +119,6 @@ class OverviewViewModel(
             }
         }
     }
-
-    val barChartDailyData: StateFlow<List<DailySum>> = database.expenseDao().getDailySumsFlow().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
-
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

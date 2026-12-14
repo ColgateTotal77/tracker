@@ -53,6 +53,7 @@ import com.colgateTotal77.tracker.core.database.market.MarketChoice
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
+import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.Toolbar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -278,6 +279,7 @@ fun Operations(
                                 },
                                 onExpenseClick = { productId ->
                                     productsViewModel.onExpendedIdChanged(productId)
+                                    productsViewModel.onTimeRangeChanged(TimeRange(null, null))
                                     changeTab(2)
                                 }
                             )
@@ -480,7 +482,7 @@ fun Operations(
                         selectedExpenseProduct!!.expenseProduct.copy(
                             quantity = quantity,
                             unitPriceMinor = unitPriceMinor,
-                            totalMinor = unitPriceMinor * (quantity / 1000)
+                            totalMinor = unitPriceMinor * quantity / 1000
                         ),
                         alias
                     )

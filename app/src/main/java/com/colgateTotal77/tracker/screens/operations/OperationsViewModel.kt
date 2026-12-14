@@ -47,7 +47,6 @@ import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.enums.endMillis
 import com.colgateTotal77.tracker.core.enums.getPackData
 import com.colgateTotal77.tracker.core.enums.isWeight
-import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalItem
 import com.colgateTotal77.tracker.screens.overview.OverviewPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +56,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlin.collections.ifEmpty
-import kotlin.collections.map
 
 class OperationsViewModel(
     private val database: AppDatabase,
@@ -240,11 +238,12 @@ class OperationsViewModel(
 
                 expense.items.forEach { item ->
                     val normalizedName = ProductNameNormalizer.normalize(item.name)
+                    val category = classifier.classify(item.name)
                     var productId =
                         item.barcode?.takeIf { it.isNotBlank() && marketId != null }
                             ?.let { database.expenseProductDao().getProductIdByBarcode(it, marketId!!) }
                             ?: productAliasDao.getProductIdByNormalizedName(normalizedName)
-                            ?: productAliasDao.findMatch(item.packageUnit, item.packageAmount, item.name)
+                            ?: productAliasDao.findMatch(item.packageUnit, item.packageAmount, category, item.name)
                             ?: 0
 
                     if (productId == 0) {
@@ -255,7 +254,7 @@ class OperationsViewModel(
                                 packageUnit = item.packageUnit,
                                 packageAmount = item.packageAmount,
                                 isWeighted = item.isWeight,
-                                category = classifier.classify(item.name),
+                                category = category,
                                 lastPrice = item.unitPriceMinor,
                                 createdAt = now,
                                 updatedAt = now

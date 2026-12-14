@@ -83,6 +83,8 @@ val monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy")
 
 val yearSmallFormatter = DateTimeFormatter.ofPattern("yy")
 
+val dateNumberFormatter = DateTimeFormatter.ofPattern("dd/mm/yyyy")
+
 fun LocalDate.weekFormatter(): String {
     val today = LocalDate.now()
 
@@ -96,6 +98,15 @@ fun LocalDate.weekFormatter(): String {
     if (this.year != today.year) label += " ${this.format(yearSmallFormatter)}"
 
     return label
+}
+
+fun LocalDate.yearLabel(): String? {
+    val now = LocalDate.now()
+
+    return when {
+        this.year != now.year -> this.year.toString()
+        else -> null
+    }
 }
 
 val shortDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yy")
@@ -142,5 +153,14 @@ fun DateSwitchers.getStartDate(): LocalDate {
         DateSwitchers.Day -> today.minusDays(1)
         DateSwitchers.Week -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         DateSwitchers.Month -> today.withDayOfMonth(1)
+    }
+}
+
+fun DateSwitchers.getEndDate(): LocalDate {
+    val today = LocalDate.now()
+    return when (this) {
+        DateSwitchers.Day -> today
+        DateSwitchers.Week -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+        DateSwitchers.Month -> today.withDayOfMonth(1).plusMonths(1).minusDays(1)
     }
 }

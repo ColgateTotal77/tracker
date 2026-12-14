@@ -15,19 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
+import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.InputWithDropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.LocalDate
 
 fun calculateAmountInput(
     amountMinor: Long,
@@ -61,23 +61,14 @@ fun AddExchangeModal(
 ) {
     val dimensions = LocalDimensions.current
 
+    var isDatePickerOpen by remember { mutableStateOf(false) }
+
     var fromAmountInput by remember { mutableStateOf<String?>(null) }
     var fromCurrency by remember { mutableStateOf(Currency.USD) }
 
     var toAmountInput by remember { mutableStateOf<String?>(null) }
     var toCurrency by remember { mutableStateOf(Currency.UAH) }
-
-    val formatter = SimpleDateFormat("ddMMyyyyHHmm", Locale.getDefault())
-    var dateTimeInput by remember { mutableStateOf(formatter.format(Date())) }
-    val isDateValid = remember(dateTimeInput) {
-        dateTimeInput.length == 12 && try {
-            val formatter = SimpleDateFormat("ddMMyyyyHHmm", Locale.getDefault())
-            formatter.isLenient = false
-            formatter.parse(dateTimeInput) != null
-        } catch (e: Exception) {
-            false
-        }
-    }
+    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
 
     val displayedFromAmount = fromAmountInput
         ?: parseInputToMinor(toAmountInput)?.let {
@@ -147,23 +138,29 @@ fun AddExchangeModal(
                 }
 
                 DateTimeInputField(
-                    value = dateTimeInput,
-                    onValueChange = { dateTimeInput = it },
-                    isError = dateTimeInput.length == 12 && !isDateValid,
+                    value = selectedDate,
+                    onDatePickerModalOpen = { isDatePickerOpen = true },
                 )
 
                 CustomButton(
                     onClick = {
                         if (fromAmountMinor == null || toAmountMinor == null) return@CustomButton
 
-                        val date = formatter.parse(dateTimeInput)!!.time
-                        onAdd(fromAmountMinor, fromCurrency, toAmountMinor, toCurrency, date)
+                        onAdd(fromAmountMinor, fromCurrency, toAmountMinor, toCurrency, selectedDate.startMillis())
                     },
                     buttonText = stringResource(R.string.save_exchange),
-                    enabled = fromAmountMinor != null && toAmountMinor != null && isDateValid,
+                    enabled = fromAmountMinor != null && toAmountMinor != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
+    }
+
+    if (isDatePickerOpen) {
+        DatePickerModal(
+            selectedDate = selectedDate,
+            onConfirm = { newDate -> selectedDate = newDate },
+            onDismiss = { isDatePickerOpen = false }
+        )
     }
 }

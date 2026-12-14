@@ -1,49 +1,40 @@
 package com.colgateTotal77.tracker.screens.overview
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.core.database.market.MarketChoice
+import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.OperationId
+import com.colgateTotal77.tracker.core.enums.OperationType
+import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.formatMoney
-import com.colgateTotal77.tracker.core.ui.CardWrapper
-import com.colgateTotal77.tracker.core.ui.CustomIconButton
 import com.colgateTotal77.tracker.core.ui.EmptyState
-import com.colgateTotal77.tracker.core.ui.ProgressBar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
+import com.colgateTotal77.tracker.screens.operations.Camera.Camera
+import com.colgateTotal77.tracker.screens.operations.Expense.AddMarketNameModal
 import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
+import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 import com.colgateTotal77.tracker.screens.settings.Settings
+import java.time.LocalDate
 
 fun calculateBudget(
     exchangeRatesMap: Map<Currency, Double>,
@@ -68,23 +59,25 @@ fun Overview(
         return
     }
 
-    val operationsViewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory)
-
     val dimensions = LocalDimensions.current
 
     val operations by viewModel.recentOperations.collectAsStateWithLifecycle()
-
     val progressState by viewModel.progressBarState.collectAsStateWithLifecycle()
-    val barChartDailyData by viewModel.barChartDailyData.collectAsStateWithLifecycle()
-    val settings = progressState.settings
-    val spending = progressState.currentSpending
-
-    val exchangeRates by viewModel.exchangeRates.collectAsStateWithLifecycle(
-        initialValue = ExchangeRatesPreferences(),
-    )
+    val exchangeRates by viewModel.exchangeRates.collectAsStateWithLifecycle()
+    val topCategoryBySpending by viewModel.topCategoryBySpending.collectAsStateWithLifecycle()
 
     val balances by viewModel.balances.collectAsStateWithLifecycle()
     var isAdjustBalanceModalOpen by remember { mutableStateOf(false) }
+    var isProgressBarModalOpen by remember { mutableStateOf(false) }
+    var isCameraOpen by remember { mutableStateOf(false) }
+
+    val operationsViewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory)
+    val productsViewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory)
+
+    var isAddMarketNameModalOpen by remember { mutableStateOf(false) }
+    var marketToName by remember { mutableStateOf<MarketEntity?>(null) }
+    val markets by operationsViewModel.marketsFlow.collectAsStateWithLifecycle()
+
 
     val includedCurrencies = listOf(Currency.USD, Currency.EUR)
         .filter { (balances[it] ?: 0L) != 0L }
@@ -96,73 +89,28 @@ fun Overview(
             .padding(dimensions.screenPadding),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                ProgressBar(
-                    progressState = progressState,
-                    label = stringResource(R.string.budget, formatMoney(spending), formatMoney(progressState.settings.target)),
-                    color =
-                        if (spending > progressState.settings.target) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary,
-                    updateProgressBarPreferences = { settings ->
-                        viewModel.updateProgressBarPreferences(settings)
-                    },
-                )
-            }
-            CustomIconButton(onClick = { isSettingsOpen = true }) {
-                Icon(
-                    Icons.Default.Settings,
-                    contentDescription = stringResource(R.string.tab_settings),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
+        AvailableMoney(
+            formatMoney(calculateBudget(exchangeRates.exchangeRatesMap, balances)),
+            includedCurrencies,
+            { isSettingsOpen = true },
+            { isAdjustBalanceModalOpen = true }
+        )
 
-        CardWrapper(
-            modifier = Modifier
-                .fillMaxWidth(1f / 3f)
-                .aspectRatio(1f),
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(dimensions.cornerRadius))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .clickable { isAdjustBalanceModalOpen = true }
-                    .padding(dimensions.contentPadding),
-                verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall, Alignment.CenterVertically),
-            ) {
-                Text(
-                    text = stringResource(R.string.available_balance),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-                Text(
-                    text = formatMoney(calculateBudget(exchangeRates.exchangeRatesMap, balances)),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-                if (includedCurrencies.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.balance_includes, includedCurrencies),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-            }
-        }
+        Progress(
+            progressState = progressState,
+            onEdit = { isProgressBarModalOpen = true }
+        )
 
-        SpendingBarChart(
-            data = barChartDailyData,
-            monthlyTarget = settings.target / 100,
-            onBarLongPress = { timeRange ->
-                operationsViewModel.onTimeRangeChanged(timeRange)
-                operationsViewModel.onExpendedIdChanged(null)
-                changeTab(1)
+        TopSpendingByCategory(
+            topCategoryBySpending = topCategoryBySpending,
+            onCategory = { category ->
+                productsViewModel.onFiltersChanged(productsViewModel.filters.value.copy(categories = setOf(category)))
+
+                val today = LocalDate.now()
+                productsViewModel.onTimeRangeChanged(TimeRange(today.withDayOfMonth(1), today.plusMonths(1).minusDays(1)))
+
+                productsViewModel.onExpendedIdChanged(null)
+                changeTab(2)
             }
         )
 
@@ -175,60 +123,14 @@ fun Overview(
                     .padding(top = dimensions.searchBarHeightAndPadding),
             )
         } else {
-            Column(modifier = Modifier
-                .border(1.dp, MaterialTheme.colorScheme.outline, shape = RoundedCornerShape(dimensions.cornerRadius))
-            ) {
-                operations.forEach { operation ->
-                    operation.expense?.let {
-                        key("${operation.operation.type}:${it.expense.id}") {
-                            ExpenseCard(
-                                it,
-                                onClick = {
-                                    operationsViewModel.onExpendedIdChanged(
-                                        OperationId(
-                                            id = it.expense.id,
-                                            type = operation.operation.type
-                                        )
-                                    )
-                                    changeTab(1)
-                                }
-                            )
-                        }
-                    }
-                    operation.income?.let {
-                        key("${operation.operation.type}:${it.id}") {
-                            IncomeCard(
-                                it,
-                                onClick = {
-                                    operationsViewModel.onExpendedIdChanged(
-                                        OperationId(
-                                            id = it.id,
-                                            type = operation.operation.type
-                                        )
-                                    )
-                                    changeTab(1)
-                                }
-                            )
-                        }
-                    }
-                    operation.exchange?.let {
-                        key("${operation.operation.type}:${it.id}") {
-                            ExchangeCard(
-                                it,
-                                onClick = {
-                                    operationsViewModel.onExpendedIdChanged(
-                                        OperationId(
-                                            id = it.id,
-                                            type = operation.operation.type
-                                        )
-                                    )
-                                    changeTab(1)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
+            RecentOperations(
+                operations = operations,
+                onOperation = { operationId ->
+                    operationsViewModel.onExpendedIdChanged(operationId)
+                    changeTab(1)
+                },
+                onQrCode = { isCameraOpen = true }
+            )
         }
 
         if (isAdjustBalanceModalOpen) {
@@ -240,6 +142,74 @@ fun Overview(
                     isAdjustBalanceModalOpen = false
                 },
             )
+        }
+
+        if (isProgressBarModalOpen) {
+            ProgressBarModal(
+                settings = progressState.settings,
+                onDismiss = { isProgressBarModalOpen = false },
+                onProgressBarPreferences = { settings ->
+                    isProgressBarModalOpen = false
+                    viewModel.updateProgressBarPreferences(settings)
+                },
+            )
+        }
+
+        if (isAddMarketNameModalOpen) {
+            AddMarketNameModal(
+                markets = markets,
+                onDismiss = {
+                    marketToName = null
+                    isAddMarketNameModalOpen = false
+                },
+                onSave = { choice ->
+                    when (choice) {
+                        is MarketChoice.Existing -> operationsViewModel.mergeMarket(
+                            marketToName!!.id,
+                            choice.market
+                        )
+
+                        is MarketChoice.New -> operationsViewModel.renameMarket(marketToName!!.copy(name = choice.name.trim()))
+                        else -> Unit
+                    }
+                    marketToName = null
+                    isAddMarketNameModalOpen = false
+                }
+            )
+        }
+    }
+
+    if (isCameraOpen) {
+        Dialog(
+            onDismissRequest = { isCameraOpen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black),
+            ) {
+                Camera(
+                    onAdd = { expense ->
+                        operationsViewModel.addExpense(expense) { id, market ->
+                            operationsViewModel.onExpendedIdChanged(
+                                OperationId(
+                                    id = id,
+                                    type = OperationType.EXPENSE
+                                )
+                            )
+
+                            isCameraOpen = false
+
+                            if (market != null && market.name.isNullOrBlank()) {
+                                marketToName = market
+                                isAddMarketNameModalOpen = true
+                            }
+                        }
+                    },
+                    onClose = { isCameraOpen = false },
+                )
+            }
         }
     }
 }

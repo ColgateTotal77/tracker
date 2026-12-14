@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
+import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.CurrencyBalance
 import com.colgateTotal77.tracker.core.enums.OperationType
 import kotlinx.coroutines.flow.Flow
 

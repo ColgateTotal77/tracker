@@ -14,22 +14,33 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.core.enums.Category
+import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
+import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
+import java.util.Locale
 
 @Composable
 fun AddProductModal(
     onDismiss: () -> Unit,
-    onAdd: (name: String) -> Unit,
+    onAdd: (name: String, category: Category) -> Unit,
 ) {
-    var nameInput by remember { mutableStateOf("") }
-
     val dimensions = LocalDimensions.current
+    val resources = LocalResources.current
 
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
+    var dropdownTouched by remember { mutableStateOf(false) }
+    var nameInput by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf<Category?>(null) }
+
+    AppModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetGesturesEnabled = !dropdownTouched,
+    ) {
         CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
             Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
                 Text(
@@ -44,13 +55,26 @@ fun AddProductModal(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
+                Dropdown(
+                    onTouchChange = { dropdownTouched = it },
+                    items = Category.entries,
+                    selected = category,
+                    onSelect = { selectedCurrency -> category = selectedCurrency },
+                    itemText = { resources.getString(it.labelRes) },
+                    itemName = stringResource(R.string.category),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 CustomButton(
                     onClick = {
                         val name = nameInput.trim()
-                        if (name.isNotEmpty()) onAdd(name)
+                        if (name.isNotEmpty()) return@CustomButton
+                        if (category == null) return@CustomButton
+
+                        onAdd(name, category!!)
                     },
                     buttonText = stringResource(R.string.save_product),
-                    enabled = nameInput.isNotBlank(),
+                    enabled = nameInput.isNotBlank() && category != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

@@ -18,7 +18,7 @@
     <string name="toast_save_balance_failed">Не вдалося оновити баланс. Спробуйте ще раз.</string>
     <string name="add_expense">Додати витрату</string>
     <string name="open_camera">Відкрити камеру</string>
-    <string name="date_time_label">Дата й час (ДД/ММ/РРРР ГГ:ХХ)</string>
+    <string name="date_label">Дата (ДД/ММ/РРРР)</string>
     <string name="amount">Сума</string>
     <string name="quantity">Кількість</string>
     <string name="currency">Валюта</string>
@@ -64,7 +64,6 @@
     <string name="no_products_yet">Поки що немає товарів</string>
     <string name="add_first_product">Натисніть +, щоб додати перший товар</string>
     <string name="price_history">Історія цін</string>
-    <string name="archive_product">Архівувати товар</string>
     <string name="search">Пошук...</string>
     <string name="select_item">Вибрати: %1$s</string>
     <string name="add_new_item">Додати: %1$s</string>
@@ -73,6 +72,7 @@
     <string name="selected_count">%1$s (вибрано: %2$d)</string>
     <string name="reset_selection">Скинути вибір</string>
     <string name="select_dates">Оберіть дати</string>
+    <string name="select_date">Оберіть дату</string>
     <string name="add_item">Додати</string>
     <string name="save_name">Зберегти назву</string>
     <string name="field_required">Поле не може бути порожнім</string>
@@ -87,11 +87,11 @@
     <string name="failed_load_check">Не вдалося завантажити чек: %1$s</string>
     <string name="confirm_delete_expense">Ви впевнені, що хочете видалити цю витрату?</string>
     <string name="confirm_delete_expense_product">Ви впевнені, що хочете видалити «%1$s» із цієї витрати?</string>
-    <string name="confirm_archive_product">Ви впевнені, що хочете архівувати «%1$s»?</string>
+    <string name="confirm_delete_product">Ви впевнені, що хочете видалити «%1$s»?</string>
     <string name="bought_times">Куплено %1$d разів</string>
     <string name="receipt">Чек</string>
     <string name="created_manually">Додано вручну</string>
-    <string name="budget">Бюджет (%1$s): %2$s</string>
+    <string name="budget">Витрачено %1$s з %2$s</string>
     <string name="tab_overview">Огляд</string>
     <string name="tab_operations">Операції</string>
     <string name="tab_products">Товари</string>
@@ -130,7 +130,7 @@
     <string name="toast_receipt_added">Чек додано</string>
     <string name="toast_expense_deleted">Витрату видалено</string>
     <string name="toast_expense_product_deleted">Товар видалено з витрати</string>
-    <string name="toast_product_archived">Товар архівовано</string>
+    <string name="toast_product_deleted">Товар видалено</string>
     <string name="toast_product_restored">Товар відновлено</string>
     <string name="toast_save_expense_failed">Не вдалося зберегти витрату. Спробуйте ще раз.</string>
     <string name="toast_save_market_failed">Не вдалося зберегти назву магазину. Спробуйте ще раз.</string>
@@ -138,7 +138,7 @@
     <string name="toast_save_expense_product_failed">Не вдалося зберегти товар у цій витраті. Спробуйте ще раз.</string>
     <string name="toast_delete_expense_product_failed">Не вдалося видалити товар із цієї витрати. Спробуйте ще раз.</string>
     <string name="toast_save_product_failed">Не вдалося зберегти товар. Спробуйте ще раз.</string>
-    <string name="toast_archive_product_failed">Не вдалося архівувати товар. Спробуйте ще раз.</string>
+    <string name="toast_delete_product_failed">Не вдалося видалити товар. Спробуйте ще раз.</string>
     <string name="toast_restore_product_failed">Не вдалося відновити товар. Спробуйте ще раз.</string>
     <string name="toast_save_settings_failed">Не вдалося зберегти налаштування. Спробуйте ще раз.</string>
     <string name="receipt_not_found">Чек не знайдено.</string>
@@ -175,6 +175,7 @@
     <string name="toast_delete_market_failed">Не вдалося видалити магазин. Спробуйте ще раз.</string>
     <string name="unnamed_market">Магазин без назви #%1$d</string>
     <string name="delete_market_confirm">Витрати з цього магазину залишаться, але більше не будуть до нього прив\'язані. Якщо пізніше відскануєте чек із цього магазину, буде створено новий магазин.</string>
+    <string name="category">Категорія</string>
     <string name="category_groceries_dairy">Молочні та яйця</string>
     <string name="category_groceries_meat">М\'ясо, риба, ковбаси</string>
     <string name="category_groceries_produce">Овочі, фрукти, зелень</string>
@@ -202,4 +203,11 @@
     <string name="category_shopping_gifts">Подарунки й квіти</string>
     <string name="category_other_services">Послуги</string>
     <string name="category_other">Інше</string>
+    <string name="recent_operations">Останні операції</string>
+    <string name="spending_more">▲ На %1$d%% більше, ніж на цей час минулого місяця</string>
+    <string name="spending_less">▼ На %1$d%% менше, ніж на цей час минулого місяця</string>
+    <string name="spending_same">Так само, як на цей час минулого місяця</string>
+    <string name="budget_left">Залишилося %1$s · приблизно %2$s на день</string>
+    <string name="budget_exceeded">Бюджет перевищено на %1$s</string>
+    <string name="top_categories">Найбільші витрати місяця</string>
 </resources>

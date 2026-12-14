@@ -18,11 +18,6 @@ data class OperationEntity(
     val date: Long,
 )
 
-data class CurrencyBalance(
-    val currency: Currency,
-    val amountMinor: Long,
-)
-
 data class OperationWithDetails(
     @Embedded
     val operation: OperationEntity,

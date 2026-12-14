@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.database.operation.CurrencyBalance
+import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.CurrencyBalance
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.filterDecimalWithMinus
 import com.colgateTotal77.tracker.core.parseInputToMinor
@@ -26,7 +26,6 @@ import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.formatMoney
-
 
 @Composable
 fun AdjustBalanceModal(
