@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -22,21 +23,34 @@ private val NotoSans = FontFamily(
     Font(R.font.noto_sans_italic, FontWeight.Normal, FontStyle.Italic),
 )
 
+private val LightColors = lightColorScheme(
+    primary = Color(0xFF74BD8D),
+    onPrimary = Color(0xFF0A2A17),
+    primaryContainer = Color(0xFFD6F0DE),
+    onPrimaryContainer = Color(0xFF0A2A17),
+    secondary = Color(0xFF5E7F6B),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE3EEE6),
+    onSecondaryContainer = Color(0xFF14261B),
+    tertiary = Color(0xFF4F7F86),
+    onTertiary = Color.White,
+)
+
+private val DarkColors = darkColorScheme()
+
 enum class ThemeMode(val themeRes: Int) {
-    System(R.string.theme_system),
     Light(R.string.theme_light),
     Dark(R.string.theme_dark)
 }
 
 @Composable
 fun Theme(
-    theme: ThemeMode = ThemeMode.System,
+    theme: ThemeMode = ThemeMode.Light,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when (theme) {
-        ThemeMode.System -> if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-        ThemeMode.Light -> lightColorScheme()
-        ThemeMode.Dark -> darkColorScheme()
+        ThemeMode.Light -> LightColors
+        ThemeMode.Dark -> DarkColors
     }
 
     val dimensions = Dimensions()

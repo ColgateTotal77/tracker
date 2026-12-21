@@ -37,7 +37,9 @@ import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.DropdownInput
 import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 fun EditExpenseModal(
@@ -56,7 +58,7 @@ fun EditExpenseModal(
     var currency by remember { mutableStateOf(expense.currency) }
     var selectedMarket by remember { mutableStateOf(markets.find { it.id == expense.marketId}) }
     var isMarketInputOpen by remember { mutableStateOf(false) }
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var selectedDate by remember { mutableStateOf(Instant.ofEpochMilli(expense.date).atZone(ZoneOffset.UTC).toLocalDate()) }
 
     val displayMarkets = remember(markets, selectedMarket) {
         val updatedMarkets = markets.map { if (it.id == selectedMarket?.id) selectedMarket!! else it }

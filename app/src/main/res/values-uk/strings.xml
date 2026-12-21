@@ -121,7 +121,6 @@
     <string name="language_english">Англійська</string>
     <string name="language_ukrainian">Українська</string>
     <string name="theme">Тема</string>
-    <string name="theme_system">Системна</string>
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
     <string name="toast_duplicate_receipt">Цей чек уже додано</string>

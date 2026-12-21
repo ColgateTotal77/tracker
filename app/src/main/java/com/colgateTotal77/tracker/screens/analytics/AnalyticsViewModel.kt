@@ -6,50 +6,31 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.core.database.AppDatabase
-import com.colgateTotal77.tracker.core.database.market.MarketEntity
-import com.colgateTotal77.tracker.core.database.product.ProductEntity
-import com.colgateTotal77.tracker.core.database.product.ProductFromQuery
-import com.colgateTotal77.tracker.core.enums.ProductSort
-import com.colgateTotal77.tracker.core.enums.startMillis
-import com.colgateTotal77.tracker.core.enums.endMillis
-import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.ui.AppToast
-import com.colgateTotal77.tracker.core.ui.ToastFailure
-import com.colgateTotal77.tracker.core.ui.launchWithToast
-import androidx.room.withTransaction
-import com.colgateTotal77.tracker.core.ProductClassifier
-import com.colgateTotal77.tracker.core.ProductNameNormalizer
-import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
-import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
-import com.colgateTotal77.tracker.core.enums.OperationId
-import com.colgateTotal77.tracker.core.enums.OperationType
+import com.colgateTotal77.tracker.core.database.product.ProductDao.CategoriesForDonut
+import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.TimeRange
+import com.colgateTotal77.tracker.core.enums.endMillis
+import com.colgateTotal77.tracker.core.enums.getEndDate
+import com.colgateTotal77.tracker.core.enums.getStartDate
+import com.colgateTotal77.tracker.core.enums.move
+import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.ui.vico.DailySum
-import com.colgateTotal77.tracker.screens.products.products.ProductFilters
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlin.collections.ifEmpty
 
 
 class AnalyticsViewModel(
     private val database: AppDatabase,
 ): ViewModel() {
-    private val _timeRange = MutableStateFlow(TimeRange(null, null))
+    private val _timeRange = MutableStateFlow(TimeRange(DateSwitchers.Month.getStartDate(), DateSwitchers.Month.getEndDate()))
     val timeRange: StateFlow<TimeRange> = _timeRange.asStateFlow()
 
     fun onTimeRangeChanged(timeRange: TimeRange) {
@@ -60,6 +41,22 @@ class AnalyticsViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
+    )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val categoriesForDonut: StateFlow<List<CategoriesForDonut>> = _timeRange.flatMapLatest { range ->
+        val previousRange = range.move(-1)
+        
+        database.productDao().getCategoriesForDonut(
+            range.start?.startMillis(),
+            range.end?.endMillis(),
+            previousRange.start?.startMillis(),
+            previousRange.end?.endMillis(),
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList(),
     )
 
     companion object {

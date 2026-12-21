@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductWithProduct
+import com.colgateTotal77.tracker.core.database.product.quantityUnit
 import com.colgateTotal77.tracker.core.enums.PackageUnit
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
@@ -40,7 +41,7 @@ fun EditExpenseProductModal(
 
     var nameInput by remember { mutableStateOf(product.displayName) }
     var unitPriceInput by remember { mutableStateOf(formatMoney(expenseProduct.unitPriceMinor)) }
-    var selectedUnit by remember { mutableStateOf(product.packageUnit ?: PackageUnit.PCS) }
+    var selectedUnit by remember { mutableStateOf(expenseProductWithProduct.product.quantityUnit()) }
     var quantityInput by remember { mutableStateOf((expenseProduct.quantity / 1000.0).toString()) }
 
     val dimensions = LocalDimensions.current

@@ -83,7 +83,7 @@ val monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy")
 
 val yearSmallFormatter = DateTimeFormatter.ofPattern("yy")
 
-val dateNumberFormatter = DateTimeFormatter.ofPattern("dd/mm/yyyy")
+val dateNumberFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 fun LocalDate.weekFormatter(): String {
     val today = LocalDate.now()

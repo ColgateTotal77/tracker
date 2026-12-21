@@ -29,7 +29,9 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 fun EditExchangeModal(
@@ -53,7 +55,7 @@ fun EditExchangeModal(
 
     var toAmountInput by remember { mutableStateOf<String?>(formatMoney(exchange.toAmountMinor)) }
     var toCurrency by remember { mutableStateOf(exchange.toCurrency) }
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var selectedDate by remember { mutableStateOf(Instant.ofEpochMilli(exchange.date).atZone(ZoneOffset.UTC).toLocalDate()) }
 
     val displayedFromAmount = fromAmountInput
         ?: parseInputToMinor(toAmountInput)?.let {

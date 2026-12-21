@@ -184,4 +184,40 @@ interface ProductDao {
         LIMIT 3
     """)
     fun getTopCategoryBySpending(startTime: Long, endTime: Long): Flow<List<CategoryFromQuery>>
+
+    data class CategoriesForDonut(
+        val category: Category,
+        val spentMinor: Long,
+        val previous: Long?
+    )
+
+    @Query("""
+        SELECT 
+            p.category,
+            CAST(
+                SUM(CASE WHEN :startTime IS NOT NULL AND :endTime IS NOT NULL AND e.date BETWEEN :startTime AND :endTime 
+                    THEN (ep.quantity * ep.unitPriceMinor * e.currencyChangeRate)
+                    ELSE 0 END) / 1000
+                AS INTEGER
+            ) AS spentMinor,
+            CAST(
+                SUM(CASE WHEN :previousStartDate IS NOT NULL AND :previousEndDate IS NOT NULL AND e.date BETWEEN :previousStartDate AND :previousEndDate 
+                    THEN ep.quantity * ep.unitPriceMinor * e.currencyChangeRate 
+                    ELSE 0 END) / 1000 
+                AS INTEGER
+            ) AS previous
+        FROM expense_products ep
+        JOIN products p ON p.id = ep.productId
+        JOIN expenses e ON e.id = ep.expenseId
+        WHERE (:startTime IS NULL OR :endTime IS NULL) OR e.date BETWEEN :previousStartDate AND :endTime 
+        GROUP BY p.category
+        HAVING spentMinor > 0
+        ORDER BY spentMinor DESC
+    """)
+    fun getCategoriesForDonut(
+        startTime: Long?,
+        endTime: Long?,
+        previousStartDate: Long?,
+        previousEndDate: Long?
+    ): Flow<List<CategoriesForDonut>>
 }

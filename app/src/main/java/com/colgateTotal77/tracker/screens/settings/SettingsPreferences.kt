@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class SettingsPref(
     val language: Language = Language.SYSTEM_LANGUAGE,
-    val theme: ThemeMode = ThemeMode.System
+    val theme: ThemeMode = ThemeMode.Light
 )
 
 class SettingsPreferences(

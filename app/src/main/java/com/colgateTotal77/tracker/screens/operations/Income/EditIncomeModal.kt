@@ -30,7 +30,9 @@ import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 fun EditIncomeModal(
@@ -45,7 +47,7 @@ fun EditIncomeModal(
 
     var amountInput by remember(income.id) { mutableStateOf(formatMoney(income.amountMinor)) }
     var currency by remember(income.id) { mutableStateOf(income.currency) }
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var selectedDate by remember { mutableStateOf(Instant.ofEpochMilli(income.date).atZone(ZoneOffset.UTC).toLocalDate()) }
 
     var dropdownTouched by remember { mutableStateOf(false) }
 

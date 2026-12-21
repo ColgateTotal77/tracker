@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
-            Theme(settings?.theme ?: ThemeMode.System) {
+            Theme(settings?.theme ?: ThemeMode.Light) {
                 NavBar()
                 AppToastHost()
             }
