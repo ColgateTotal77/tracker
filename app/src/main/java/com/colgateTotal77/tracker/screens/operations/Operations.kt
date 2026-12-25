@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.screens.operations
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.core.ui.OneActionModal
 import androidx.compose.foundation.layout.Arrangement
@@ -73,6 +74,8 @@ import com.colgateTotal77.tracker.screens.operations.Income.IncomeCard
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun Operations(
@@ -135,6 +138,12 @@ fun Operations(
 
         if (!listState.layoutInfo.visibleItemsInfo.any { it.index == index }) {
             listState.scrollToItem(index)
+        }
+
+        val isNearEnd = index >= operations.itemCount - 3
+        if (isNearEnd) {
+            snapshotFlow { listState.layoutInfo }
+                .collect { listState.scrollBy(10_000f) }
         }
     }
 

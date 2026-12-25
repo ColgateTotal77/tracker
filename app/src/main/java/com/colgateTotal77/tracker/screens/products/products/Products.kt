@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.screens.products.products
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.core.ui.OneActionModal
 import androidx.compose.foundation.layout.*
@@ -8,8 +9,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ProductionQuantityLimits
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -17,25 +16,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 @Composable
 fun Products(
@@ -75,6 +69,12 @@ fun Products(
 
         if (!listState.layoutInfo.visibleItemsInfo.any { it.index == index }) {
             listState.scrollToItem(index)
+        }
+
+        val isNearEnd = index >= products.itemCount - 3
+        if (isNearEnd) {
+            snapshotFlow { listState.layoutInfo }
+                .collect { listState.scrollBy(10_000f) }
         }
     }
 

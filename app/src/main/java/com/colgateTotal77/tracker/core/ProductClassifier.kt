@@ -14,11 +14,6 @@ private const val MIN_CONFIDENCE = 0.6f
 private const val BUCKETS = 1 shl 17
 private const val MAX_LEN = 160
 private val NGRAMS = intArrayOf(2, 3, 4)
-private val APOS = setOf('\'', '`', '´', '‘', '’', 'ʼ', '＇')
-private val HOMO = mapOf(
-    'a' to 'а', 'c' to 'с', 'e' to 'е', 'i' to 'і',
-    'o' to 'о', 'p' to 'р', 'x' to 'х', 'y' to 'у'
-)
 
 class ProductClassifier(context: Context) {
     private val appContext = context.applicationContext
@@ -53,22 +48,26 @@ class ProductClassifier(context: Context) {
         }
     }
 
-    private fun normalizeForModel(text: String): String {
-        val mapped = buildString(text.length) {
-            for (ch in text.lowercase()) {
-                append(
-                    when {
-                        ch == 'ё' -> 'e'
-                        ch in APOS -> '\''
-                        ch.isDigit() -> '0'
-                        ch.isLetter() || ch == '%' || ch == '\'' -> HOMO[ch] ?: ch
-                        else -> ' '
-                    }
-                )
+    private fun normalizeForModel(text: String): String = buildString(text.length) {
+        var prevDigit = false
+        var prevSpace = false
+        for (ch in text.lowercase()) {
+            if (ch.isDigit()) {
+                if (!prevDigit) append('0')
+                prevDigit = true
+                prevSpace = false
+                continue
+            }
+            prevDigit = false
+            if (ch.isLetter() || ch == '%' || ch == '\'') {
+                append(ch)
+                prevSpace = false
+            }
+            if (!prevSpace) {
+                append(' ')
+                prevSpace = true
             }
         }
-
-        return mapped
     }
 
     private fun fnv1a32(bytes: ByteArray): Long {
