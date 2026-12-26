@@ -9,18 +9,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
+import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketChoice
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DropdownInput
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -53,67 +52,72 @@ fun AddMarketNameModal(
     Dialog(
         onDismissRequest = onDismiss,
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(
-                    stringResource(R.string.add_market_name),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(
+                stringResource(R.string.add_market_name),
+                style = MaterialTheme.typography.titleLarge,
+            )
 
-                Text(
-                    stringResource(R.string.add_market_name_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            Text(
+                stringResource(R.string.add_market_name_description),
+                style = MaterialTheme.typography.bodyMedium,
+            )
 
-                DropdownInput(
-                    items = displayMarkets,
-                    itemName = stringResource(R.string.market),
-                    inputLabel = stringResource(R.string.market_name),
-                    itemText = { it?.name ?: "" },
-                    selected = selectedMarket,
-                    onSelect = { selectedMarket = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    onInputDone = { newName ->
-                        val now = System.currentTimeMillis()
+            DropdownInput(
+                items = displayMarkets,
+                itemName = stringResource(R.string.market),
+                inputLabel = stringResource(R.string.market_name),
+                itemText = { it?.name ?: "" },
+                selected = selectedMarket,
+                onSelect = { selectedMarket = it },
+                modifier = Modifier.fillMaxWidth(),
+                onInputDone = { newName ->
+                    val now = System.currentTimeMillis()
 
-                        selectedMarket = markets.find {
-                            it.name.orEmpty().trim().equals(newName, ignoreCase = true)
-                        } ?: MarketEntity(
-                            name = newName,
-                            createdAt = now,
-                            updatedAt = now,
-                        )
-                        true
-                    },
-                    isInputOpen = isMarketInputOpen,
-                    onIsInputOpenChange = { isMarketInputOpen = it },
-                    additionalBottomContent = {
-                        CustomButton(
-                            onClick = { isMarketInputOpen = true },
-                            buttonText = stringResource(R.string.add_market),
-                            icon = Icons.Rounded.Add,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    },
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                    CustomButton(
-                        onClick = onDismiss,
-                        buttonText = stringResource(R.string.cancel),
-                        modifier = Modifier.weight(1f),
+                    selectedMarket = markets.find {
+                        it.name.orEmpty().trim().equals(newName, ignoreCase = true)
+                    } ?: MarketEntity(
+                        name = newName,
+                        createdAt = now,
+                        updatedAt = now,
                     )
-
+                    true
+                },
+                isInputOpen = isMarketInputOpen,
+                onIsInputOpenChange = { isMarketInputOpen = it },
+                additionalBottomContent = {
                     CustomButton(
-                        onClick = {
-                            val market = selectedMarket!!
-                            onSave(if (market.id != 0) MarketChoice.Existing(market) else MarketChoice.New(market.name!!))
-                        },
-                        enabled = !isMarketInputOpen && !selectedMarket?.name.isNullOrBlank(),
-                        buttonText = stringResource(R.string.save_market_name),
-                        modifier = Modifier.weight(1f),
+                        onClick = { isMarketInputOpen = true },
+                        buttonText = stringResource(R.string.add_market),
+                        icon = Icons.Rounded.Add,
+                        modifier = Modifier.fillMaxWidth()
                     )
-                }
+                },
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
+                CustomButton(
+                    onClick = onDismiss,
+                    buttonText = stringResource(R.string.cancel),
+                    modifier = Modifier.weight(1f),
+                )
+
+                CustomButton(
+                    onClick = {
+                        val market = selectedMarket!!
+                        onSave(
+                            if (market.id != 0) MarketChoice.Existing(market) else MarketChoice.New(
+                                market.name!!
+                            )
+                        )
+                    },
+                    enabled = !isMarketInputOpen && !selectedMarket?.name.isNullOrBlank(),
+                    buttonText = stringResource(R.string.save_market_name),
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

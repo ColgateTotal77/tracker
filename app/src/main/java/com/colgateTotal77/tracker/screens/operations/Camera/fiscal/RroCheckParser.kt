@@ -1,9 +1,9 @@
 package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
-import org.w3c.dom.Element
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.enums.getPackData
 import com.colgateTotal77.tracker.core.enums.isWeight
+import org.w3c.dom.Element
 
 object RroCheckParser {
 

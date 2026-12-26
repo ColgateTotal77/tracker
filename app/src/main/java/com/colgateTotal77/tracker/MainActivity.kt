@@ -1,10 +1,10 @@
 package com.colgateTotal77.tracker
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -14,8 +14,8 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.colgateTotal77.tracker.core.ui.theme.Theme
 import com.colgateTotal77.tracker.core.ui.AppToastHost
+import com.colgateTotal77.tracker.core.ui.theme.Theme
 import com.colgateTotal77.tracker.core.ui.theme.ThemeMode
 import com.colgateTotal77.tracker.core.workers.exchangeRates.ExchangeRatesWorker
 import com.colgateTotal77.tracker.screens.settings.SettingsViewModel

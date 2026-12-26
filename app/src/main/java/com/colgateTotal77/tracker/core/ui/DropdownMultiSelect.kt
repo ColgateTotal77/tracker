@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.core.ui
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -26,8 +25,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
@@ -46,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -81,8 +81,8 @@ fun <T, K> DropdownMultiSelect(
     }
 
     val displayText = if (selectedKeys.isEmpty()) stringResource(R.string.all_items, itemName)
-        else if (selectedKeys.size == 1) itemText(items.first { key(it) == selectedKeys.first() })
-        else stringResource(R.string.selected_count, itemName, selectedKeys.size)
+    else if (selectedKeys.size == 1) itemText(items.first { key(it) == selectedKeys.first() })
+    else stringResource(R.string.selected_count, itemName, selectedKeys.size)
 
     val blockParentScroll = remember {
         object : NestedScrollConnection {
@@ -164,7 +164,12 @@ fun <T, K> DropdownMultiSelect(
                                         vertical = dimensions.spacingSmall,
                                     ),
                                 placeholder = { Text(stringResource(R.string.search)) },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search)) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = stringResource(R.string.search)
+                                    )
+                                },
                                 singleLine = true,
                             )
                             HorizontalDivider()

@@ -99,11 +99,14 @@ fun DateRangeSelector(
 
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         CustomIconButton(onClick = { onTimeRangeChange(timeRange.move(-1)) }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowLeft, contentDescription = stringResource(R.string.previous_period))
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowLeft,
+                contentDescription = stringResource(R.string.previous_period)
+            )
         }
 
         TextButton(
-            onClick = {isDatePickerOpen = !isDatePickerOpen},
+            onClick = { isDatePickerOpen = !isDatePickerOpen },
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 4.dp),
             shape = RoundedCornerShape(dimensions.cornerRadius),
@@ -114,16 +117,26 @@ fun DateRangeSelector(
                     style = LocalTextStyle.current.copy(color = LocalContentColor.current),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = LocalTextStyle.current.fontSize),
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = LocalTextStyle.current.fontSize
+                    ),
                 )
                 timeRange.yearLabel()?.let {
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
 
         CustomIconButton(onClick = { onTimeRangeChange(timeRange.move(1)) }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowRight, contentDescription = stringResource(R.string.next_period))
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowRight,
+                contentDescription = stringResource(R.string.next_period)
+            )
         }
     }
 
@@ -174,7 +187,12 @@ fun Toolbar(
                 modifier = Modifier.weight(1f),
                 transitionSpec = {
                     val dir = if (targetState) -1 else 1
-                    (fadeIn(tween(200, delayMillis = 150)) + slideInHorizontally(tween(200, delayMillis = 150)) { dir * offset }) togetherWith
+                    (fadeIn(tween(200, delayMillis = 150)) + slideInHorizontally(
+                        tween(
+                            200,
+                            delayMillis = 150
+                        )
+                    ) { dir * offset }) togetherWith
                             (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -dir * offset })
                 },
                 label = "search",

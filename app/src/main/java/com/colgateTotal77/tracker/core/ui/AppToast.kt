@@ -1,11 +1,9 @@
 package com.colgateTotal77.tracker.core.ui
 
-import android.annotation.SuppressLint
 import android.app.Dialog
 import android.graphics.Color
-import androidx.annotation.StringRes
-import androidx.compose.ui.res.stringResource
 import android.view.WindowManager
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -36,6 +34,7 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +52,13 @@ import kotlin.time.Duration.Companion.milliseconds
 enum class ToastType { Default, Error }
 
 object AppToast {
-    internal data class Message(val text: String?, val type: ToastType, val id: Long, @param:StringRes val resource: Int? = null)
+    internal data class Message(
+        val text: String?,
+        val type: ToastType,
+        val id: Long,
+        @param:StringRes val resource: Int? = null
+    )
+
     private var nextId = 0L
     internal var message by mutableStateOf<Message?>(null)
         private set
@@ -84,7 +89,7 @@ fun AppToastHost() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.addFlags(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
         )
         window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -95,7 +100,10 @@ fun AppToastHost() {
             setContent { ToastContent(message) }
         }
         dialog.setContentView(content)
-        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+        window.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT
+        )
         dialog.show()
         onDispose {
             dialog.dismiss()
@@ -113,7 +121,10 @@ private fun ToastContent(message: AppToast.Message) {
 
     LaunchedEffect(message.id) {
         visible = true
-        delay((accessibility?.calculateRecommendedTimeoutMillis(4000L, containsText = true) ?: 4000L).milliseconds)
+        delay(
+            (accessibility?.calculateRecommendedTimeoutMillis(4000L, containsText = true)
+                ?: 4000L).milliseconds
+        )
         visible = false
         delay(250.milliseconds)
         if (AppToast.message?.id == message.id) AppToast.hide()

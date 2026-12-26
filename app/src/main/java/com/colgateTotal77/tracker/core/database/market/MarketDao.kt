@@ -11,11 +11,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MarketDao {
-    @Query("""
+    @Query(
+        """
         SELECT * FROM `markets` m
         WHERE :query = '' OR m.name LIKE '%' || :query || '%'
         ORDER BY lastVisited DESC
-    """)
+    """
+    )
     fun query(query: String): PagingSource<Int, MarketEntity>
 
     @Query("SELECT * FROM `markets` ORDER BY lastVisited DESC")
@@ -36,7 +38,8 @@ interface MarketDao {
     @Query("DELETE FROM `markets` WHERE id = :id")
     suspend fun deleteById(id: Int)
 
-    @Query("""
+    @Query(
+        """
         SELECT 
             DATE(e.date / 1000, 'unixepoch', 'localtime') AS day,
             SUM(amountMinor * currencyChangeRate) as amount
@@ -44,6 +47,7 @@ interface MarketDao {
         WHERE e.marketId = :id
         GROUP BY day
         ORDER BY day ASC
-    """)
+    """
+    )
     fun getHistoryById(id: Int): Flow<List<DailySum>>
 }

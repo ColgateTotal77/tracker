@@ -26,6 +26,7 @@ import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
 import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.decoration.Decoration
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarkerController
 import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
 import com.patrykandpatrick.vico.compose.cartesian.marker.LineCartesianLayerMarkerTarget
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
@@ -81,23 +82,25 @@ fun ProductChart(pricePoints: List<PricePoint>, packageUnit: PackageUnit) {
     }
 
     val maxY = remember(pricePoints) {
-        (pricePoints.maxOfOrNull { it.unitPriceMinor } ?: 0) * 1.1 / 100.0
+        (pricePoints.maxOfOrNull { it.unitPriceMinor } ?: 0) / 100.0
     }
 
-    val scrollState =  rememberVicoScrollState(
+    val scrollState = rememberVicoScrollState(
         scrollEnabled = true,
         initialScroll = Scroll.Absolute.End,
     )
 
-    val decorationToFindXStart = remember { object : Decoration {
-        var plotLeft = 0f
-        var plotRight = 0f
+    val decorationToFindXStart = remember {
+        object : Decoration {
+            var plotLeft = 0f
+            var plotRight = 0f
 
-        override fun drawUnderLayers(context: CartesianDrawingContext) {
-            plotLeft = context.layerBounds.left
-            plotRight = context.layerBounds.right
+            override fun drawUnderLayers(context: CartesianDrawingContext) {
+                plotLeft = context.layerBounds.left
+                plotRight = context.layerBounds.right
+            }
         }
-    } }
+    }
 
     ProvideVicoTheme(rememberM3VicoTheme()) {
         CartesianChartHost(
@@ -108,6 +111,7 @@ fun ProductChart(pricePoints: List<PricePoint>, packageUnit: PackageUnit) {
                 startAxis = startAxis(CartesianValueFormatter.decimal(suffix = " \u20b4")),
                 bottomAxis = bottomAxis(bottomAxisFormatter, true),
                 marker = rememberMarker(valueFormatter = markerValueFormatter),
+                markerController = CartesianMarkerController.rememberShowOnPress(consumeMoveEvents = true),
                 decorations = listOf(decorationToFindXStart)
             ),
             modelProducer = modelProducer,
@@ -125,16 +129,21 @@ fun ProductChart(pricePoints: List<PricePoint>, packageUnit: PackageUnit) {
                                 val changes =
                                     awaitPointerEvent(PointerEventPass.Initial).changes.first()
 
-                                val atLeftEdge = changes.pressed && changes.position.x < decorationToFindXStart.plotLeft + zoneWidth
-                                val atRightEdge = changes.pressed && changes.position.x > decorationToFindXStart.plotRight - zoneWidth
-                                val direction = when { atLeftEdge -> -1; atRightEdge -> 1; else -> 0 }
+                                val atLeftEdge =
+                                    changes.pressed && changes.position.x < decorationToFindXStart.plotLeft + zoneWidth
+                                val atRightEdge =
+                                    changes.pressed && changes.position.x > decorationToFindXStart.plotRight - zoneWidth
+                                val direction = when {
+                                    atLeftEdge -> -1; atRightEdge -> 1; else -> 0
+                                }
 
-                                if (scrollJob == null && direction != 0) scrollJob = this@coroutineScope.launch {
-                                    while (true) {
-                                        scrollState.scroll(Scroll.Relative.pixels(step * direction))
-                                        delay(16.milliseconds)
-                                    }
-                                } else if (direction == 0) {
+                                if (scrollJob == null && direction != 0) scrollJob =
+                                    this@coroutineScope.launch {
+                                        while (true) {
+                                            scrollState.scroll(Scroll.Relative.pixels(step * direction))
+                                            delay(16.milliseconds)
+                                        }
+                                    } else if (direction == 0) {
                                     scrollJob?.cancel()
                                     scrollJob = null;
                                 }

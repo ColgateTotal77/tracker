@@ -21,18 +21,15 @@ import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.enums.toLocalDate
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 fun EditIncomeModal(
@@ -47,51 +44,52 @@ fun EditIncomeModal(
 
     var amountInput by remember(income.id) { mutableStateOf(formatMoney(income.amountMinor)) }
     var currency by remember(income.id) { mutableStateOf(income.currency) }
-    var selectedDate by remember { mutableStateOf(Instant.ofEpochMilli(income.date).atZone(ZoneOffset.UTC).toLocalDate()) }
+    var selectedDate by remember { mutableStateOf(income.date.toLocalDate()) }
 
     var dropdownTouched by remember { mutableStateOf(false) }
 
     val amountMinor = remember(amountInput) { parseInputToMinor(amountInput) }
 
     AppModalBottomSheet(onDismissRequest = onDismiss, sheetGesturesEnabled = !dropdownTouched) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(stringResource(R.string.edit_income), style = MaterialTheme.typography.titleLarge)
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(stringResource(R.string.edit_income), style = MaterialTheme.typography.titleLarge)
 
-                OutlinedTextField(
-                    value = amountInput,
-                    onValueChange = { amountInput = it.filterDecimal() },
-                    label = { Text(stringResource(R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            OutlinedTextField(
+                value = amountInput,
+                onValueChange = { amountInput = it.filterDecimal() },
+                label = { Text(stringResource(R.string.amount)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                Dropdown(
-                    onTouchChange = { dropdownTouched = it },
-                    items = Currency.entries,
-                    selected = currency,
-                    onSelect = { it?.let { currency = it } },
-                    itemText = { it.dropdownText(context) },
-                    itemName = stringResource(R.string.currency),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            Dropdown(
+                onTouchChange = { dropdownTouched = it },
+                items = Currency.entries,
+                selected = currency,
+                onSelect = { it?.let { currency = it } },
+                itemText = { it.dropdownText(context) },
+                itemName = stringResource(R.string.currency),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                DateTimeInputField(
-                    value = selectedDate,
-                    onDatePickerModalOpen = { isDatePickerOpen = true }
-                )
+            DateTimeInputField(
+                value = selectedDate,
+                onDatePickerModalOpen = { isDatePickerOpen = true }
+            )
 
-                CustomButton(
-                    onClick = {
-                        val amount = amountMinor ?: return@CustomButton
-                        onUpdate(amount, currency, selectedDate.startMillis())
-                    },
-                    buttonText = stringResource(R.string.save_income),
-                    enabled = amountMinor != null,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            CustomButton(
+                onClick = {
+                    val amount = amountMinor ?: return@CustomButton
+                    onUpdate(amount, currency, selectedDate.startMillis())
+                },
+                buttonText = stringResource(R.string.save_income),
+                enabled = amountMinor != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

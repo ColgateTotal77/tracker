@@ -17,10 +17,10 @@ import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.enums.toLocalDate
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
@@ -29,9 +29,6 @@ import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 fun EditExchangeModal(
@@ -55,7 +52,7 @@ fun EditExchangeModal(
 
     var toAmountInput by remember { mutableStateOf<String?>(formatMoney(exchange.toAmountMinor)) }
     var toCurrency by remember { mutableStateOf(exchange.toCurrency) }
-    var selectedDate by remember { mutableStateOf(Instant.ofEpochMilli(exchange.date).atZone(ZoneOffset.UTC).toLocalDate()) }
+    var selectedDate by remember { mutableStateOf(exchange.date.toLocalDate()) }
 
     val displayedFromAmount = fromAmountInput
         ?: parseInputToMinor(toAmountInput)?.let {
@@ -78,68 +75,89 @@ fun EditExchangeModal(
     }
 
     AppModalBottomSheet(onDismissRequest = onDismiss) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(stringResource(R.string.edit_exchange), style = MaterialTheme.typography.titleLarge)
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(
+                stringResource(R.string.edit_exchange),
+                style = MaterialTheme.typography.titleLarge
+            )
 
-                InputWithDropdown(
-                    value = displayedFromAmount ?: "",
-                    onValueChange = {
-                        fromAmountInput = it
-                        if (toAmountInput == "") toAmountInput = null
-                    },
-                    selectedInDropdown = fromCurrency,
-                    dropdownItems = Currency.entries,
-                    onDropdownSelect = { newCurrency ->
-                        if (newCurrency == toCurrency) toCurrency = fromCurrency
-                        fromCurrency = newCurrency
-                    },
-                    dropdownItemText = { it.dropdownTextSmall },
-                    label = stringResource(R.string.exchange_you_pay),
-                    dropdownContentDescription = stringResource(R.string.select_item, stringResource(R.string.currency)),
-                )
+            InputWithDropdown(
+                value = displayedFromAmount ?: "",
+                onValueChange = {
+                    fromAmountInput = it
+                    if (toAmountInput == "") toAmountInput = null
+                },
+                selectedInDropdown = fromCurrency,
+                dropdownItems = Currency.entries,
+                onDropdownSelect = { newCurrency ->
+                    if (newCurrency == toCurrency) toCurrency = fromCurrency
+                    fromCurrency = newCurrency
+                },
+                dropdownItemText = { it.dropdownTextSmall },
+                label = stringResource(R.string.exchange_you_pay),
+                dropdownContentDescription = stringResource(
+                    R.string.select_item,
+                    stringResource(R.string.currency)
+                ),
+            )
 
-                InputWithDropdown(
-                    value = displayedToAmount ?: "",
-                    onValueChange = {
-                        toAmountInput = it
-                        if (fromAmountInput == "") fromAmountInput = null
-                    },
-                    selectedInDropdown = toCurrency,
-                    dropdownItems = Currency.entries,
-                    onDropdownSelect = { newCurrency ->
-                        if (newCurrency == fromCurrency) fromCurrency = toCurrency
-                        toCurrency = newCurrency
-                    },
-                    dropdownItemText = { it.dropdownTextSmall },
-                    label = stringResource(R.string.exchange_you_receive),
-                    dropdownContentDescription = stringResource(R.string.select_item, stringResource(R.string.currency)),
-                )
+            InputWithDropdown(
+                value = displayedToAmount ?: "",
+                onValueChange = {
+                    toAmountInput = it
+                    if (fromAmountInput == "") fromAmountInput = null
+                },
+                selectedInDropdown = toCurrency,
+                dropdownItems = Currency.entries,
+                onDropdownSelect = { newCurrency ->
+                    if (newCurrency == fromCurrency) fromCurrency = toCurrency
+                    toCurrency = newCurrency
+                },
+                dropdownItemText = { it.dropdownTextSmall },
+                label = stringResource(R.string.exchange_you_receive),
+                dropdownContentDescription = stringResource(
+                    R.string.select_item,
+                    stringResource(R.string.currency)
+                ),
+            )
 
-                if (effectiveRate != null) {
-                    Text(
-                        stringResource(R.string.exchange_rate, fromCurrency.code, effectiveRate, toCurrency.code),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                DateTimeInputField(
-                    value = selectedDate,
-                    onDatePickerModalOpen = { isDatePickerOpen = true }
-                )
-
-                CustomButton(
-                    onClick = {
-                        if (fromAmountMinor == null || toAmountMinor == null) return@CustomButton
-
-                        onUpdate(fromAmountMinor, fromCurrency, toAmountMinor, toCurrency, selectedDate.startMillis())
-                    },
-                    buttonText = stringResource(R.string.save_exchange),
-                    enabled = fromAmountMinor != null && toAmountMinor != null,
-                    modifier = Modifier.fillMaxWidth(),
+            if (effectiveRate != null) {
+                Text(
+                    stringResource(
+                        R.string.exchange_rate,
+                        fromCurrency.code,
+                        effectiveRate,
+                        toCurrency.code
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            DateTimeInputField(
+                value = selectedDate,
+                onDatePickerModalOpen = { isDatePickerOpen = true }
+            )
+
+            CustomButton(
+                onClick = {
+                    if (fromAmountMinor == null || toAmountMinor == null) return@CustomButton
+
+                    onUpdate(
+                        fromAmountMinor,
+                        fromCurrency,
+                        toAmountMinor,
+                        toCurrency,
+                        selectedDate.startMillis()
+                    )
+                },
+                buttonText = stringResource(R.string.save_exchange),
+                enabled = fromAmountMinor != null && toAmountMinor != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 

@@ -2,6 +2,7 @@ package com.colgateTotal77.tracker.screens.operations.Exchange
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -20,7 +21,7 @@ import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.formatTimestamp
 import com.colgateTotal77.tracker.core.ui.ActionDropdownMenu
-import com.colgateTotal77.tracker.core.ui.CardWrapper
+import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
@@ -32,13 +33,13 @@ fun ExchangeCard(
 ) {
     val dimensions = LocalDimensions.current
 
-    CardWrapper {
+    Card(contentPadding = PaddingValues(dimensions.contentPadding)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconAnchorBox {
+            IconAnchorBox(bgColor = MaterialTheme.colorScheme.tertiaryContainer) {
                 Icon(
                     Icons.Rounded.CurrencyExchange,
                     contentDescription = null,
@@ -51,7 +52,11 @@ fun ExchangeCard(
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
                 Text(
-                    text = "${formatMoney(exchange.fromAmountMinor)} ${exchange.fromCurrency.name} -> ${formatMoney(exchange.toAmountMinor)} ${exchange.toCurrency.name}",
+                    text = "${formatMoney(exchange.fromAmountMinor)} ${exchange.fromCurrency.name} -> ${
+                        formatMoney(
+                            exchange.toAmountMinor
+                        )
+                    } ${exchange.toCurrency.name}",
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,

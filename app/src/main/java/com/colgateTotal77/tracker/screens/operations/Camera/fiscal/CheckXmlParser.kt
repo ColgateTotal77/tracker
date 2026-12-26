@@ -1,12 +1,12 @@
 package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
-import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+import java.io.IOException
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
-import org.w3c.dom.Element
-import java.io.IOException
+import javax.xml.parsers.DocumentBuilderFactory
 
 object CheckXmlParser {
 
@@ -29,7 +29,7 @@ object CheckXmlParser {
 
         return when {
             root.tagName.equals("CHECK", ignoreCase = true) -> PrroCheckParser.parse(root)
-            root.tagName.equals("RQ", ignoreCase = true)    -> RroCheckParser.parse(root)
+            root.tagName.equals("RQ", ignoreCase = true) -> RroCheckParser.parse(root)
             else -> throw IOException("Unknown check format: root <${root.tagName}>")
         }
     }

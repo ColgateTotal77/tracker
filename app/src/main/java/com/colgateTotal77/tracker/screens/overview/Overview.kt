@@ -1,12 +1,13 @@
 package com.colgateTotal77.tracker.screens.overview
 
 import androidx.compose.foundation.background
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,10 +43,10 @@ fun calculateBudget(
     balances: Map<Currency, Long>
 ): Double {
     return (
-        (balances[Currency.UAH] ?: 0L).toDouble() +
-            (balances[Currency.USD] ?: 0L) * (exchangeRatesMap[Currency.USD] ?: 1.0) +
-            (balances[Currency.EUR] ?: 0L) * (exchangeRatesMap[Currency.EUR] ?: 1.0)
-    )
+            (balances[Currency.UAH] ?: 0L).toDouble() +
+                    (balances[Currency.USD] ?: 0L) * (exchangeRatesMap[Currency.USD] ?: 1.0) +
+                    (balances[Currency.EUR] ?: 0L) * (exchangeRatesMap[Currency.EUR] ?: 1.0)
+            )
 }
 
 @Composable
@@ -70,6 +72,7 @@ fun Overview(
     var isAdjustBalanceModalOpen by remember { mutableStateOf(false) }
     var isProgressBarModalOpen by remember { mutableStateOf(false) }
     var isCameraOpen by remember { mutableStateOf(false) }
+    val scrollState = rememberScrollState()
 
     val operationsViewModel: OperationsViewModel = viewModel(factory = OperationsViewModel.Factory)
     val productsViewModel: ProductsViewModel = viewModel(factory = ProductsViewModel.Factory)
@@ -78,7 +81,6 @@ fun Overview(
     var marketToName by remember { mutableStateOf<MarketEntity?>(null) }
     val markets by operationsViewModel.marketsFlow.collectAsStateWithLifecycle()
 
-
     val includedCurrencies = listOf(Currency.USD, Currency.EUR)
         .filter { (balances[it] ?: 0L) != 0L }
         .joinToString("/") { it.code }
@@ -86,6 +88,7 @@ fun Overview(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(scrollState)
             .padding(dimensions.screenPadding),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
     ) {
@@ -98,16 +101,27 @@ fun Overview(
 
         Progress(
             progressState = progressState,
-            onEdit = { isProgressBarModalOpen = true }
+            onLongPress = { isProgressBarModalOpen = true }
         )
 
         TopSpendingByCategory(
             topCategoryBySpending = topCategoryBySpending,
             onCategory = { category ->
-                productsViewModel.onFiltersChanged(productsViewModel.filters.value.copy(categories = setOf(category)))
+                productsViewModel.onFiltersChanged(
+                    productsViewModel.filters.value.copy(
+                        categories = setOf(
+                            category
+                        )
+                    )
+                )
 
                 val today = LocalDate.now()
-                productsViewModel.onTimeRangeChanged(TimeRange(today.withDayOfMonth(1), today.plusMonths(1).minusDays(1)))
+                productsViewModel.onTimeRangeChanged(
+                    TimeRange(
+                        today.withDayOfMonth(1),
+                        today.plusMonths(1).minusDays(1)
+                    )
+                )
 
                 productsViewModel.onExpendedIdChanged(null)
                 changeTab(2)
@@ -169,7 +183,12 @@ fun Overview(
                             choice.market
                         )
 
-                        is MarketChoice.New -> operationsViewModel.renameMarket(marketToName!!.copy(name = choice.name.trim()))
+                        is MarketChoice.New -> operationsViewModel.renameMarket(
+                            marketToName!!.copy(
+                                name = choice.name.trim()
+                            )
+                        )
+
                         else -> Unit
                     }
                     marketToName = null

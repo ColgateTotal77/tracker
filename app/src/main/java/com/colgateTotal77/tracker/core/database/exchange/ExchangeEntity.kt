@@ -1,10 +1,9 @@
 package com.colgateTotal77.tracker.core.database.exchange
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.Index
+import androidx.room.PrimaryKey
 import com.colgateTotal77.tracker.core.enums.Currency
-import com.colgateTotal77.tracker.core.enums.IncomeType
 
 @Entity(
     tableName = "exchanges",

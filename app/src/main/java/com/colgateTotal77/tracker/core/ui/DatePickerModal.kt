@@ -3,39 +3,30 @@ package com.colgateTotal77.tracker.core.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.enums.dayMonth
-import com.colgateTotal77.tracker.core.enums.label
 import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.enums.toLocalDate
 import com.colgateTotal77.tracker.core.enums.yearLabel
-import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 fun DatePickerModal(
@@ -49,7 +40,7 @@ fun DatePickerModal(
         initialSelectedDateMillis = selectedDate?.startMillis() ?: LocalDate.now().startMillis(),
     )
 
-    val selectedDate = state.selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() } ?: LocalDate.now()
+    val selectedDate = state.selectedDateMillis?.toLocalDate() ?: LocalDate.now()
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -67,7 +58,8 @@ fun DatePickerModal(
                 title = { "" },
                 headline = {
                     Row(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
@@ -92,7 +84,9 @@ fun DatePickerModal(
                             }
                         }
 
-                        CustomIconButton(onClick = { state.selectedDateMillis = LocalDate.now().startMillis() }) {
+                        CustomIconButton(onClick = {
+                            state.selectedDateMillis = LocalDate.now().startMillis()
+                        }) {
                             Icon(
                                 Icons.Default.Refresh,
                                 contentDescription = stringResource(R.string.reset_selection)
@@ -105,12 +99,22 @@ fun DatePickerModal(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start =  dimensions.spacingMedium, end =  dimensions.spacingMedium, top = 8.dp),
+                    .padding(
+                        start = dimensions.spacingMedium,
+                        end = dimensions.spacingMedium,
+                        top = 8.dp
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(
+                    dimensions.spacingSmall,
+                    Alignment.End
+                ),
             ) {
                 CustomButton(onClick = onDismiss, buttonText = stringResource(R.string.cancel))
-                CustomButton(onClick = { onConfirm(selectedDate); onDismiss() }, buttonText = stringResource(R.string.apply))
+                CustomButton(
+                    onClick = { onConfirm(selectedDate); onDismiss() },
+                    buttonText = stringResource(R.string.apply)
+                )
             }
         }
     }

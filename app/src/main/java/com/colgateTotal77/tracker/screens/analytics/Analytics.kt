@@ -9,27 +9,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import com.colgateTotal77.tracker.screens.overview.OverviewViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.DateRangeSelector
 import com.colgateTotal77.tracker.core.ui.outerShadow
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import com.colgateTotal77.tracker.core.ui.theme.addPadding
 import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
+import com.colgateTotal77.tracker.screens.overview.OverviewViewModel
 import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
-import java.time.LocalDate
 
 @Composable
 fun Analytics(

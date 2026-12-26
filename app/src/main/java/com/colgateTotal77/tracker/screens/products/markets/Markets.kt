@@ -1,25 +1,27 @@
 package com.colgateTotal77.tracker.screens.products.markets
 
-import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.core.ui.OneActionModal
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ProductionQuantityLimits
 import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material3.*
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,6 +31,7 @@ import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.EmptyState
+import com.colgateTotal77.tracker.core.ui.OneActionModal
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
 
@@ -87,7 +90,7 @@ fun Markets(
 
             LazyColumn(
                 state = listState,
-                modifier = Modifier.padding( horizontal = dimensions.screenHorizontalPadding),
+                modifier = Modifier.padding(horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
                     top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding

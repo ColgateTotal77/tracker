@@ -203,7 +203,9 @@
     <string name="spending_more">▲ %1$d%% more than this time last month</string>
     <string name="spending_less">▼ %1$d%% less than this time last month</string>
     <string name="spending_same">Same as this time last month</string>
-    <string name="budget_left">%1$s left · about %2$s per day</string>
+    <string name="budget_month_remaining">%1$s · remaining</string>
+    <string name="budget_left">~%1$s per day · %2$s days</string>
     <string name="budget_exceeded">Over budget by %1$s</string>
+    <string name="budget_forecast">At this pace, ~%1$s ₴ by the end of the month</string>
     <string name="top_categories">Top spending this month</string>
 </resources>

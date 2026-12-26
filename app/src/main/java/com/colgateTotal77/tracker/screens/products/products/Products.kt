@@ -1,16 +1,20 @@
 package com.colgateTotal77.tracker.screens.products.products
 
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.core.ui.OneActionModal
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material3.*
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -27,6 +32,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.ui.EmptyState
+import com.colgateTotal77.tracker.core.ui.OneActionModal
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
 import kotlinx.coroutines.flow.first
@@ -98,8 +104,8 @@ fun Products(
         ) { paddingValues ->
             if (products.loadState.refresh is LoadState.NotLoading && products.itemCount == 0) {
                 val isQueryActive = searchQuery.isNotBlank() ||
-                    filters != ProductFilters() ||
-                    timeRange.start != null || timeRange.end != null
+                        filters != ProductFilters() ||
+                        timeRange.start != null || timeRange.end != null
 
                 return@Scaffold EmptyState(
                     mainText = stringResource(if (isQueryActive) R.string.nothing_found else R.string.no_products_yet),
@@ -113,7 +119,7 @@ fun Products(
 
             LazyColumn(
                 state = listState,
-                modifier = Modifier.padding( horizontal = dimensions.screenHorizontalPadding),
+                modifier = Modifier.padding(horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
                     top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding
@@ -185,7 +191,10 @@ fun Products(
         if (isDeleteProductModalOpen) {
             OneActionModal(
                 title = stringResource(R.string.delete_product),
-                mainText = stringResource(R.string.confirm_delete_product, selectedProduct!!.displayName),
+                mainText = stringResource(
+                    R.string.confirm_delete_product,
+                    selectedProduct!!.displayName
+                ),
                 actionButtonText = stringResource(R.string.delete_product),
                 onDismiss = { isDeleteProductModalOpen = false },
                 onAction = {

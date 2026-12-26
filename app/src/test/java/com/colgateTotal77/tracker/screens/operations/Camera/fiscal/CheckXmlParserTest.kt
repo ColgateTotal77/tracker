@@ -2,9 +2,9 @@ package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
 import com.colgateTotal77.tracker.core.enums.PackageUnit
 import org.junit.After
-import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 import org.xml.sax.SAXParseException
 import java.io.IOException

@@ -1,8 +1,8 @@
 package com.colgateTotal77.tracker.core.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.TextButton
@@ -32,7 +32,10 @@ fun CustomTextButton(
             style = LocalTextStyle.current.copy(color = LocalContentColor.current),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = LocalTextStyle.current.fontSize),
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 10.sp,
+                maxFontSize = LocalTextStyle.current.fontSize
+            ),
         )
     }
 }

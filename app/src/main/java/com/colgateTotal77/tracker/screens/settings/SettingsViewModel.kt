@@ -8,10 +8,10 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.ui.launchWithToast
+import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.core.enums.Language
+import com.colgateTotal77.tracker.core.ui.launchWithToast
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch

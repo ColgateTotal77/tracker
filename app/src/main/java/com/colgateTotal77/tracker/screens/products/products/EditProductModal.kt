@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.screens.products.products
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -42,42 +41,43 @@ fun EditProductModal(
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = !dropdownTouched,
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(
-                    text = product.displayName,
-                    style = MaterialTheme.typography.titleLarge,
-                )
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(
+                text = product.displayName,
+                style = MaterialTheme.typography.titleLarge,
+            )
 
-                OutlinedTextField(
-                    value = nameInput,
-                    onValueChange = { nameInput = it },
-                    label = { Text(stringResource(R.string.product_name)) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            OutlinedTextField(
+                value = nameInput,
+                onValueChange = { nameInput = it },
+                label = { Text(stringResource(R.string.product_name)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                Dropdown(
-                    onTouchChange = { dropdownTouched = it },
-                    items = Category.entries,
-                    selected = category,
-                    onSelect = { selectedCurrency ->
-                        selectedCurrency?.let { category = it }
-                    },
-                    itemText = { resources.getString(it.labelRes) },
-                    itemName = stringResource(R.string.category),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            Dropdown(
+                onTouchChange = { dropdownTouched = it },
+                items = Category.entries,
+                selected = category,
+                onSelect = { selectedCurrency ->
+                    selectedCurrency?.let { category = it }
+                },
+                itemText = { resources.getString(it.labelRes) },
+                itemName = stringResource(R.string.category),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                CustomButton(
-                    onClick = {
-                        val displayName = nameInput.trim()
-                        if (displayName.isNotEmpty()) onUpdate(displayName)
-                    },
-                    buttonText = stringResource(R.string.save_product),
-                    enabled = nameInput.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            CustomButton(
+                onClick = {
+                    val displayName = nameInput.trim()
+                    if (displayName.isNotEmpty()) onUpdate(displayName)
+                },
+                buttonText = stringResource(R.string.save_product),
+                enabled = nameInput.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

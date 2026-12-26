@@ -12,6 +12,7 @@ import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.enums.monthYearFormatter
 import com.colgateTotal77.tracker.core.enums.shortDateFormatter
 import com.colgateTotal77.tracker.core.enums.weekFormatter
+import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.patrykandpatrick.vico.compose.cartesian.AutoScrollCondition
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
@@ -90,7 +91,12 @@ fun buildChartData(dailySums: List<DailySum>, dateSwitchers: DateSwitchers): Cha
 
         values.add((sumByInterval[label] ?: 0L) / 100)
         labels.add(label)
-        intervals.add(TimeRange(start = intervalStart, end = getNextInterval(intervalStart).minusDays(1)))
+        intervals.add(
+            TimeRange(
+                start = intervalStart,
+                end = getNextInterval(intervalStart).minusDays(1)
+            )
+        )
 
         intervalStart = getNextInterval(intervalStart)
     }
@@ -117,12 +123,15 @@ fun BarChart(
     markerValueFormatter: DefaultCartesianMarker.ValueFormatter = MarkerValueFormatter,
 ) {
     val dimensions = LocalDimensions.current
+    val chartColors = LocalChartColors.current
 
-    val normalColumn = rememberLineComponent(fill = Fill(
-        Brush.verticalGradient(
-            0.2f to MaterialTheme.colorScheme.primary,
-            1f to MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-        )),
+    val normalColumn = rememberLineComponent(
+        fill = Fill(
+            Brush.verticalGradient(
+                0.2f to chartColors.fill,
+                1f to chartColors.fill.copy(alpha = 0.5f),
+            )
+        ),
         thickness = 94.dp,
         shape = RoundedCornerShape(
             topStart = dimensions.cornerRadius,
@@ -130,12 +139,14 @@ fun BarChart(
         ),
     )
 
-    val clampedColumn = rememberLineComponent(fill = Fill(
-        Brush.verticalGradient(
-            0f to MaterialTheme.colorScheme.error,
-            0.20f to MaterialTheme.colorScheme.primary,
-            1f to MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-        )),
+    val clampedColumn = rememberLineComponent(
+        fill = Fill(
+            Brush.verticalGradient(
+                0f to chartColors.fill.copy(alpha = 0f),
+                0.20f to chartColors.fill,
+                1f to chartColors.fill.copy(alpha = 0.5f),
+            )
+        ),
         thickness = 94.dp,
         shape = RoundedCornerShape(
             topStart = dimensions.cornerRadius,
@@ -153,7 +164,11 @@ fun BarChart(
                 else normalColumn
             }
 
-            override fun getWidestSeriesColumn(seriesKey: Any, seriesIndex: Int, extraStore: ExtraStore) = normalColumn
+            override fun getWidestSeriesColumn(
+                seriesKey: Any,
+                seriesIndex: Int,
+                extraStore: ExtraStore
+            ) = normalColumn
         }
     }
 
@@ -167,9 +182,23 @@ fun BarChart(
                         mergeMode = { ColumnCartesianLayer.MergeMode.Stacked },
                         rangeProvider = remember(targetLineValue) {
                             object : CartesianLayerRangeProvider {
-                                override fun getMinY(minY: Double, maxY: Double, extraStore: ExtraStore) = 0.0
-                                override fun getMaxY(minY: Double, maxY: Double, extraStore: ExtraStore) = extraStore[CeilingKey]
-                                override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore) = minOf(minX, maxX - 5)
+                                override fun getMinY(
+                                    minY: Double,
+                                    maxY: Double,
+                                    extraStore: ExtraStore
+                                ) = 0.0
+
+                                override fun getMaxY(
+                                    minY: Double,
+                                    maxY: Double,
+                                    extraStore: ExtraStore
+                                ) = extraStore[CeilingKey]
+
+                                override fun getMinX(
+                                    minX: Double,
+                                    maxX: Double,
+                                    extraStore: ExtraStore
+                                ) = minOf(minX, maxX - 5)
                             }
                         },
                     ),
@@ -184,7 +213,11 @@ fun BarChart(
 
                     ),
                     marker = rememberMarker(markerValueFormatter),
-                    markerController = rememberToggleOnTapLongPress(onLongPress = { index -> onBarLongPress?.invoke(index) }),
+                    markerController = rememberToggleOnTapLongPress(onLongPress = { index ->
+                        onBarLongPress?.invoke(
+                            index
+                        )
+                    }),
                     decorations = if (targetLineValue != null)
                         listOf(
                             HorizontalLine(

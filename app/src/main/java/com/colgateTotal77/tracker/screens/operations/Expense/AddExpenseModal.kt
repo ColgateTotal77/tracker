@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.screens.operations.Expense
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,18 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.background
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,28 +23,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
+import com.colgateTotal77.tracker.core.database.market.MarketChoice
+import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.ExpenseSource
+import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
-import com.colgateTotal77.tracker.core.ui.Dropdown
-import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import com.colgateTotal77.tracker.core.database.market.MarketEntity
-import com.colgateTotal77.tracker.core.database.market.MarketChoice
-import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
-import com.colgateTotal77.tracker.core.enums.ExpenseSource
-import com.colgateTotal77.tracker.core.ui.DateTimeInputField
-import com.colgateTotal77.tracker.core.ui.DropdownInput
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
-import com.colgateTotal77.tracker.screens.operations.Camera.Camera
-import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
+import com.colgateTotal77.tracker.core.ui.DateTimeInputField
+import com.colgateTotal77.tracker.core.ui.Dropdown
+import com.colgateTotal77.tracker.core.ui.DropdownInput
+import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
+import com.colgateTotal77.tracker.screens.operations.Camera.Camera
 import java.time.LocalDate
 
 @Composable
@@ -86,103 +85,107 @@ fun AddExpenseModal(
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = !dropdownTouched,
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.add_expense),
-                        style = MaterialTheme.typography.titleLarge,
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.add_expense),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                CustomIconButton(onClick = { isCameraOpen = true }) {
+                    Icon(
+                        Icons.Default.QrCode2,
+                        contentDescription = stringResource(R.string.open_camera)
                     )
-                    CustomIconButton(onClick = { isCameraOpen = true }) {
-                        Icon(Icons.Default.QrCode2, contentDescription = stringResource(R.string.open_camera))
-                    }
                 }
-
-                OutlinedTextField(
-                    value = amountInput,
-                    onValueChange = { amountInput = it.filterDecimal() },
-                    label = { Text(stringResource(R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Dropdown(
-                    onTouchChange = { dropdownTouched = it },
-                    items = Currency.entries,
-                    selected = currency,
-                    onSelect = { selectedCurrency ->
-                        selectedCurrency?.let { currency = it }
-                    },
-                    itemText = { it.dropdownText(context) },
-                    itemName = stringResource(R.string.currency),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                DropdownInput(
-                    onTouchChange = { dropdownTouched = it },
-                    items = displayMarkets,
-                    itemName = stringResource(R.string.market),
-                    inputLabel = stringResource(R.string.market_name),
-                    itemText = { it?.name ?: "" },
-                    selected = selectedMarket,
-                    onSelect = { selectedMarket = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    onInputDone = { newName ->
-                        val now = System.currentTimeMillis()
-
-                        selectedMarket = markets.find {
-                            it.name.orEmpty().trim().equals(newName, ignoreCase = true)
-                        } ?: MarketEntity(
-                            name = newName,
-                            createdAt = now,
-                            updatedAt = now,
-                        )
-                        true
-                    },
-                    isInputOpen = isMarketInputOpen,
-                    onIsInputOpenChange = { isMarketInputOpen = it },
-                    additionalBottomContent = {
-                        CustomButton(
-                            onClick = { isMarketInputOpen = true },
-                            buttonText = stringResource(R.string.add_market),
-                            icon = Icons.Rounded.Add,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    },
-                )
-
-                DateTimeInputField(
-                    value = selectedDate,
-                    onDatePickerModalOpen = { isDatePickerOpen = true }
-                )
-
-                CustomButton(
-                    onClick = {
-                        val expenseDraft = ExpenseDraft(
-                            amountMinor = parseInputToMinor(amountInput) ?: 0L,
-                            currency = currency,
-                            market = selectedMarket?.let {
-                                when {
-                                    it.id != 0 -> MarketChoice.Existing(it)
-                                    !it.name.isNullOrBlank() -> MarketChoice.New(it.name!!)
-                                    else -> MarketChoice.None
-                                }
-                            } ?: MarketChoice.None,
-                            date = selectedDate.startMillis(),
-                            source = ExpenseSource.MANUAL,
-                        )
-
-                        onAdd(expenseDraft)
-                    },
-                    enabled = !isMarketInputOpen,
-                    buttonText = stringResource(R.string.save_expense),
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
+
+            OutlinedTextField(
+                value = amountInput,
+                onValueChange = { amountInput = it.filterDecimal() },
+                label = { Text(stringResource(R.string.amount)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Dropdown(
+                onTouchChange = { dropdownTouched = it },
+                items = Currency.entries,
+                selected = currency,
+                onSelect = { selectedCurrency ->
+                    selectedCurrency?.let { currency = it }
+                },
+                itemText = { it.dropdownText(context) },
+                itemName = stringResource(R.string.currency),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            DropdownInput(
+                onTouchChange = { dropdownTouched = it },
+                items = displayMarkets,
+                itemName = stringResource(R.string.market),
+                inputLabel = stringResource(R.string.market_name),
+                itemText = { it?.name ?: "" },
+                selected = selectedMarket,
+                onSelect = { selectedMarket = it },
+                modifier = Modifier.fillMaxWidth(),
+                onInputDone = { newName ->
+                    val now = System.currentTimeMillis()
+
+                    selectedMarket = markets.find {
+                        it.name.orEmpty().trim().equals(newName, ignoreCase = true)
+                    } ?: MarketEntity(
+                        name = newName,
+                        createdAt = now,
+                        updatedAt = now,
+                    )
+                    true
+                },
+                isInputOpen = isMarketInputOpen,
+                onIsInputOpenChange = { isMarketInputOpen = it },
+                additionalBottomContent = {
+                    CustomButton(
+                        onClick = { isMarketInputOpen = true },
+                        buttonText = stringResource(R.string.add_market),
+                        icon = Icons.Rounded.Add,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+            )
+
+            DateTimeInputField(
+                value = selectedDate,
+                onDatePickerModalOpen = { isDatePickerOpen = true }
+            )
+
+            CustomButton(
+                onClick = {
+                    val expenseDraft = ExpenseDraft(
+                        amountMinor = parseInputToMinor(amountInput) ?: 0L,
+                        currency = currency,
+                        market = selectedMarket?.let {
+                            when {
+                                it.id != 0 -> MarketChoice.Existing(it)
+                                !it.name.isNullOrBlank() -> MarketChoice.New(it.name!!)
+                                else -> MarketChoice.None
+                            }
+                        } ?: MarketChoice.None,
+                        date = selectedDate.startMillis(),
+                        source = ExpenseSource.MANUAL,
+                    )
+
+                    onAdd(expenseDraft)
+                },
+                enabled = !isMarketInputOpen,
+                buttonText = stringResource(R.string.save_expense),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 

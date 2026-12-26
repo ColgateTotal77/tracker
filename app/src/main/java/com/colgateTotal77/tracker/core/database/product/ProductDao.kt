@@ -1,22 +1,19 @@
 package com.colgateTotal77.tracker.core.database.product
 
+import androidx.paging.PagingSource
+import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import androidx.paging.PagingSource
-import androidx.room.Dao
-import androidx.room.Embedded
-import androidx.room.Transaction
-import com.colgateTotal77.tracker.core.ProductNameNormalizer
-import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
 import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.enums.ProductSort
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProductDao {
-    @Query("""
+    @Query(
+        """
         SELECT * FROM (
             SELECT 
                 p.id, 
@@ -57,7 +54,8 @@ interface ProductDao {
             END ASC,
             lastBought DESC,
             id ASC
-    """)
+    """
+    )
     fun query(
         query: String,
         sortBy: ProductSort,
@@ -97,7 +95,8 @@ interface ProductDao {
     @Query("UPDATE products SET displayName = :displayName WHERE id = :id")
     suspend fun updateDisplayNameById(id: Int, displayName: String)
 
-    @Query("""
+    @Query(
+        """
         WITH filteredExpenses AS (
             SELECT 
                 p.id,
@@ -139,7 +138,8 @@ interface ProductDao {
         )    
         FROM sortedExpenses se2
         WHERE se2.id = :id
-    """)
+    """
+    )
     suspend fun getPosition(
         id: Int,
         query: String,
@@ -157,13 +157,15 @@ interface ProductDao {
         val date: Long
     )
 
-    @Query("""
+    @Query(
+        """
         SELECT ep.unitPriceMinor, e.date, ep.quantity
         FROM expense_products ep
         JOIN expenses e ON e.id = ep.expenseId  
         WHERE productId = :id 
         ORDER BY e.date ASC
-    """)
+    """
+    )
     fun getHistoryById(id: Int): Flow<List<PricePoint>>
 
     data class CategoryFromQuery(
@@ -171,7 +173,8 @@ interface ProductDao {
         val spentMinor: Long
     )
 
-    @Query("""
+    @Query(
+        """
         SELECT 
             p.category,
             CAST(SUM(ep.quantity * ep.unitPriceMinor * e.currencyChangeRate) / 1000 AS INTEGER) AS spentMinor
@@ -182,7 +185,8 @@ interface ProductDao {
         GROUP BY p.category
         ORDER BY spentMinor DESC
         LIMIT 3
-    """)
+    """
+    )
     fun getTopCategoryBySpending(startTime: Long, endTime: Long): Flow<List<CategoryFromQuery>>
 
     data class CategoriesForDonut(
@@ -191,7 +195,8 @@ interface ProductDao {
         val previous: Long?
     )
 
-    @Query("""
+    @Query(
+        """
         SELECT 
             p.category,
             CAST(
@@ -213,7 +218,8 @@ interface ProductDao {
         GROUP BY p.category
         HAVING spentMinor > 0
         ORDER BY spentMinor DESC
-    """)
+    """
+    )
     fun getCategoriesForDonut(
         startTime: Long?,
         endTime: Long?,

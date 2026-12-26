@@ -35,6 +35,7 @@ fun bottomAxis(
     valueFormatter: CartesianValueFormatter = CartesianValueFormatter.decimal(),
     addExtremeLabelPadding: Boolean = false,
     label: TextComponent = rememberAxisLabelComponent(),
+    labelValues: List<Double>? = null,
 ): HorizontalAxis<Axis.Position.Horizontal.Bottom> {
     return HorizontalAxis.rememberBottom(
         line = rememberLineComponent(
@@ -44,28 +45,43 @@ fun bottomAxis(
         tick = null,
         guideline = null,
         valueFormatter = valueFormatter,
-        itemPlacer = remember(addExtremeLabelPadding) {
-            val base = HorizontalAxis.ItemPlacer.aligned(addExtremeLabelPadding = addExtremeLabelPadding)
+        itemPlacer = remember(addExtremeLabelPadding, labelValues) {
+            val base =
+                HorizontalAxis.ItemPlacer.aligned(addExtremeLabelPadding = addExtremeLabelPadding)
             object : HorizontalAxis.ItemPlacer by base {
                 override fun getLabelValues(
                     context: CartesianDrawingContext,
                     visibleXRange: ClosedFloatingPointRange<Double>,
                     fullXRange: ClosedFloatingPointRange<Double>,
                     maxLabelWidth: Float,
-                ) = base.getLabelValues(context, visibleXRange, fullXRange, maxLabelWidth).filter { it >= 0 }
+                ) = labelValues ?: base.getLabelValues(
+                    context,
+                    visibleXRange,
+                    fullXRange,
+                    maxLabelWidth
+                ).filter { it >= 0 }
 
                 override fun getWidthMeasurementLabelValues(
                     context: CartesianMeasuringContext,
                     layerDimensions: CartesianLayerDimensions,
                     fullXRange: ClosedFloatingPointRange<Double>,
-                ) = base.getWidthMeasurementLabelValues(context, layerDimensions, fullXRange).filter { it >= 0 }
+                ) = labelValues ?: base.getWidthMeasurementLabelValues(
+                    context,
+                    layerDimensions,
+                    fullXRange
+                ).filter { it >= 0 }
 
                 override fun getHeightMeasurementLabelValues(
                     context: CartesianMeasuringContext,
                     layerDimensions: CartesianLayerDimensions,
                     fullXRange: ClosedFloatingPointRange<Double>,
                     maxLabelWidth: Float,
-                ) = base.getHeightMeasurementLabelValues(context, layerDimensions, fullXRange, maxLabelWidth).filter { it >= 0 }
+                ) = labelValues ?: base.getHeightMeasurementLabelValues(
+                    context,
+                    layerDimensions,
+                    fullXRange,
+                    maxLabelWidth
+                ).filter { it >= 0 }
             }
         }
     )

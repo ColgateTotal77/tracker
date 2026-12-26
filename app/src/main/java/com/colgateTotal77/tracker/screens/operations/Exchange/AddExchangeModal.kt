@@ -18,7 +18,6 @@ import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
@@ -36,7 +35,8 @@ fun calculateAmountInput(
     exchangeRates: ExchangeRatesPreferences,
 ): String {
     fun uahRate(currency: Currency): BigDecimal? {
-        val rate = if (currency == Currency.UAH) 1.0 else exchangeRates.exchangeRatesMap[currency] ?: 1.0
+        val rate =
+            if (currency == Currency.UAH) 1.0 else exchangeRates.exchangeRatesMap[currency] ?: 1.0
         return rate.takeIf { it.isFinite() && it > 0 }?.let(BigDecimal::valueOf)
     }
 
@@ -91,68 +91,86 @@ fun AddExchangeModal(
     }
 
     AppModalBottomSheet(onDismissRequest = onDismiss) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(stringResource(R.string.add_exchange), style = MaterialTheme.typography.titleLarge)
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(stringResource(R.string.add_exchange), style = MaterialTheme.typography.titleLarge)
 
-                InputWithDropdown(
-                    value = displayedFromAmount ?: "",
-                    onValueChange = {
-                        fromAmountInput = it
-                        if (toAmountInput == "") toAmountInput = null
-                    },
-                    selectedInDropdown = fromCurrency,
-                    dropdownItems = Currency.entries,
-                    onDropdownSelect = { newCurrency ->
-                        if (newCurrency == toCurrency) toCurrency = fromCurrency
-                        fromCurrency = newCurrency
-                    },
-                    dropdownItemText = { it.dropdownTextSmall },
-                    label = stringResource(R.string.exchange_you_pay),
-                    dropdownContentDescription = stringResource(R.string.select_item, stringResource(R.string.currency)),
-                )
+            InputWithDropdown(
+                value = displayedFromAmount ?: "",
+                onValueChange = {
+                    fromAmountInput = it
+                    if (toAmountInput == "") toAmountInput = null
+                },
+                selectedInDropdown = fromCurrency,
+                dropdownItems = Currency.entries,
+                onDropdownSelect = { newCurrency ->
+                    if (newCurrency == toCurrency) toCurrency = fromCurrency
+                    fromCurrency = newCurrency
+                },
+                dropdownItemText = { it.dropdownTextSmall },
+                label = stringResource(R.string.exchange_you_pay),
+                dropdownContentDescription = stringResource(
+                    R.string.select_item,
+                    stringResource(R.string.currency)
+                ),
+            )
 
-                InputWithDropdown(
-                    value = displayedToAmount ?: "",
-                    onValueChange = {
-                        toAmountInput = it
-                        if (fromAmountInput == "") fromAmountInput = null
-                    },
-                    selectedInDropdown = toCurrency,
-                    dropdownItems = Currency.entries,
-                    onDropdownSelect = { newCurrency ->
-                        if (newCurrency == fromCurrency) fromCurrency = toCurrency
-                        toCurrency = newCurrency
-                    },
-                    dropdownItemText = { it.dropdownTextSmall },
-                    label = stringResource(R.string.exchange_you_receive),
-                    dropdownContentDescription = stringResource(R.string.select_item, stringResource(R.string.currency)),
-                )
+            InputWithDropdown(
+                value = displayedToAmount ?: "",
+                onValueChange = {
+                    toAmountInput = it
+                    if (fromAmountInput == "") fromAmountInput = null
+                },
+                selectedInDropdown = toCurrency,
+                dropdownItems = Currency.entries,
+                onDropdownSelect = { newCurrency ->
+                    if (newCurrency == fromCurrency) fromCurrency = toCurrency
+                    toCurrency = newCurrency
+                },
+                dropdownItemText = { it.dropdownTextSmall },
+                label = stringResource(R.string.exchange_you_receive),
+                dropdownContentDescription = stringResource(
+                    R.string.select_item,
+                    stringResource(R.string.currency)
+                ),
+            )
 
-                if (effectiveRate != null) {
-                    Text(
-                        stringResource(R.string.exchange_rate, fromCurrency.code, effectiveRate, toCurrency.code),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                DateTimeInputField(
-                    value = selectedDate,
-                    onDatePickerModalOpen = { isDatePickerOpen = true },
-                )
-
-                CustomButton(
-                    onClick = {
-                        if (fromAmountMinor == null || toAmountMinor == null) return@CustomButton
-
-                        onAdd(fromAmountMinor, fromCurrency, toAmountMinor, toCurrency, selectedDate.startMillis())
-                    },
-                    buttonText = stringResource(R.string.save_exchange),
-                    enabled = fromAmountMinor != null && toAmountMinor != null,
-                    modifier = Modifier.fillMaxWidth(),
+            if (effectiveRate != null) {
+                Text(
+                    stringResource(
+                        R.string.exchange_rate,
+                        fromCurrency.code,
+                        effectiveRate,
+                        toCurrency.code
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            DateTimeInputField(
+                value = selectedDate,
+                onDatePickerModalOpen = { isDatePickerOpen = true },
+            )
+
+            CustomButton(
+                onClick = {
+                    if (fromAmountMinor == null || toAmountMinor == null) return@CustomButton
+
+                    onAdd(
+                        fromAmountMinor,
+                        fromCurrency,
+                        toAmountMinor,
+                        toCurrency,
+                        selectedDate.startMillis()
+                    )
+                },
+                buttonText = stringResource(R.string.save_exchange),
+                enabled = fromAmountMinor != null && toAmountMinor != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 

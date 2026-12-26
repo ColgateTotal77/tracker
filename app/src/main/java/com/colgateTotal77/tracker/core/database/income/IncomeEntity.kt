@@ -1,8 +1,8 @@
 package com.colgateTotal77.tracker.core.database.income
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.Index
+import androidx.room.PrimaryKey
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.IncomeType
 

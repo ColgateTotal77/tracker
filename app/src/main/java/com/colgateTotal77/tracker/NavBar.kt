@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -37,8 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.colgateTotal77.tracker.core.ui.outerShadow
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.analytics.Analytics
@@ -69,10 +69,12 @@ fun NavBar() {
     val pagerState = rememberPagerState(pageCount = { items.size })
     val coroutineScope = rememberCoroutineScope()
 
-    val changeTab: (Int) -> Unit = { index -> coroutineScope.launch {
-        if (index == 2) selectedProductsTab = 0
-        pagerState.animateScrollToPage(index)
-    } }
+    val changeTab: (Int) -> Unit = { index ->
+        coroutineScope.launch {
+            if (index == 2) selectedProductsTab = 0
+            pagerState.animateScrollToPage(index)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold { paddingValues ->
@@ -111,9 +113,15 @@ fun NavBar() {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = dimensions.screenHorizontalPadding, vertical = dimensions.spacingSmall)
+                .padding(
+                    horizontal = dimensions.screenHorizontalPadding,
+                    vertical = dimensions.spacingSmall
+                )
                 .outerShadow(RoundedCornerShape(dimensions.cornerRadius))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f), RoundedCornerShape(dimensions.cornerRadius)),
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                    RoundedCornerShape(dimensions.cornerRadius)
+                ),
         ) {
             items.forEachIndexed { index, item ->
                 NavBarItem(

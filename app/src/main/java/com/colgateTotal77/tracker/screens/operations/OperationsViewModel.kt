@@ -2,60 +2,59 @@ package com.colgateTotal77.tracker.screens.operations
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.colgateTotal77.tracker.TrackerApplication
-import com.colgateTotal77.tracker.core.ProductNameNormalizer
-import com.colgateTotal77.tracker.core.database.income.IncomeEntity
-import com.colgateTotal77.tracker.core.database.expense.ExpenseEntity
-import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.enums.Currency
-import com.colgateTotal77.tracker.core.enums.IncomeType
-import com.colgateTotal77.tracker.core.enums.ExpenseSource
-import com.colgateTotal77.tracker.core.ui.ToastFailure
-import com.colgateTotal77.tracker.core.ui.launchWithToast
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import androidx.room.withTransaction
-import com.colgateTotal77.tracker.core.database.AppDatabase
-import com.colgateTotal77.tracker.core.database.market.MarketEntity
-import com.colgateTotal77.tracker.core.database.product.ProductEntity
-import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductEntity
-import com.colgateTotal77.tracker.core.enums.ExpenseStatus
 import androidx.paging.map
+import androidx.room.withTransaction
+import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.core.ProductClassifier
+import com.colgateTotal77.tracker.core.ProductNameNormalizer
+import com.colgateTotal77.tracker.core.database.AppDatabase
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
-import com.colgateTotal77.tracker.core.database.market.MarketChoice
-import com.colgateTotal77.tracker.core.database.product.ProductChoice
 import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
+import com.colgateTotal77.tracker.core.database.expense.ExpenseEntity
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductDraft
+import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductEntity
+import com.colgateTotal77.tracker.core.database.income.IncomeEntity
+import com.colgateTotal77.tracker.core.database.market.MarketChoice
+import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.database.market_tins.MarketTinEntity
 import com.colgateTotal77.tracker.core.database.operation.OperationWithDetails
+import com.colgateTotal77.tracker.core.database.product.ProductChoice
+import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
+import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.ExpenseSource
+import com.colgateTotal77.tracker.core.enums.ExpenseStatus
+import com.colgateTotal77.tracker.core.enums.IncomeType
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
 import com.colgateTotal77.tracker.core.enums.TimeRange
-import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.enums.endMillis
 import com.colgateTotal77.tracker.core.enums.getPackData
 import com.colgateTotal77.tracker.core.enums.isWeight
+import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.ui.ToastFailure
+import com.colgateTotal77.tracker.core.ui.launchWithToast
 import com.colgateTotal77.tracker.screens.overview.OverviewPreferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlin.collections.ifEmpty
+import kotlinx.coroutines.flow.stateIn
 
 class OperationsViewModel(
     private val database: AppDatabase,
@@ -99,18 +98,18 @@ class OperationsViewModel(
                 )
             },
         ).flow
-        }
+    }
         .map { pagingData ->
-        pagingData.map { operationItem ->
-            operationItem.copy(
-                expense = operationItem.expense?.let { expense ->
-                    expense.copy(
-                        items = expense.items.sortedByDescending { it.expenseProduct.totalMinor }
-                    )
-                }
-            )
-        }
-    }.cachedIn(viewModelScope)
+            pagingData.map { operationItem ->
+                operationItem.copy(
+                    expense = operationItem.expense?.let { expense ->
+                        expense.copy(
+                            items = expense.items.sortedByDescending { it.expenseProduct.totalMinor }
+                        )
+                    }
+                )
+            }
+        }.cachedIn(viewModelScope)
 
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
@@ -142,7 +141,9 @@ class OperationsViewModel(
 
             is MarketChoice.ByTin -> {
                 marketTinDao.getMarketByTin(market.tin)?.id ?: run {
-                    val id = marketDao.insert(MarketEntity(name = "", createdAt = now, updatedAt = now)).toInt()
+                    val id =
+                        marketDao.insert(MarketEntity(name = "", createdAt = now, updatedAt = now))
+                            .toInt()
                     marketTinDao.insert(MarketTinEntity(tin = market.tin, marketId = id))
                     id
                 }
@@ -152,7 +153,13 @@ class OperationsViewModel(
                 val normalizedName = market.name.lowercase().trim()
                 val existing = marketDao.getByNormalizedName(normalizedName)
                 existing?.id ?: run {
-                    val insertId = marketDao.insert(MarketEntity(name = market.name.trim(), createdAt = now, updatedAt = now))
+                    val insertId = marketDao.insert(
+                        MarketEntity(
+                            name = market.name.trim(),
+                            createdAt = now,
+                            updatedAt = now
+                        )
+                    )
                     if (insertId != -1L) insertId.toInt()
                     else marketDao.getByNormalizedName(normalizedName)?.id
                 }
@@ -212,7 +219,8 @@ class OperationsViewModel(
                     ExpenseEntity(
                         amountMinor = expense.amountMinor,
                         currency = expense.currency,
-                        currencyChangeRate = exchangeRates.first().exchangeRatesMap[expense.currency] ?: 1.0,
+                        currencyChangeRate = exchangeRates.first().exchangeRatesMap[expense.currency]
+                            ?: 1.0,
                         status = ExpenseStatus.DONE,
                         source = expense.source,
                         marketId = marketId,
@@ -225,8 +233,9 @@ class OperationsViewModel(
                     )
                 )
                 if (expenseId == -1L) {
-                    if(expense.fiscalId != null) {
-                        val expense = database.expenseDao().getTransactionByFiscalId(expense.fiscalId);
+                    if (expense.fiscalId != null) {
+                        val expense =
+                            database.expenseDao().getTransactionByFiscalId(expense.fiscalId);
                         onCallback(expense.id, null);
                     }
                     throw ToastFailure(R.string.toast_duplicate_receipt)
@@ -241,9 +250,16 @@ class OperationsViewModel(
                     val category = classifier.classify(item.name)
                     var productId =
                         item.barcode?.takeIf { it.isNotBlank() && marketId != null }
-                            ?.let { database.expenseProductDao().getProductIdByBarcode(it, marketId!!) }
+                            ?.let {
+                                database.expenseProductDao().getProductIdByBarcode(it, marketId!!)
+                            }
                             ?: productAliasDao.getProductIdByNormalizedName(normalizedName)
-                            ?: productAliasDao.findMatch(item.packageUnit, item.packageAmount, category, item.name)
+                            ?: productAliasDao.findMatch(
+                                item.packageUnit,
+                                item.packageAmount,
+                                category,
+                                item.name
+                            )
                             ?: 0
 
                     if (productId == 0) {
@@ -262,7 +278,13 @@ class OperationsViewModel(
                         )
                     } else {
                         database.productDao().restoreById(productId)
-                        productAliasDao.insertIgnore(ProductAliasEntity(normalizedName = normalizedName, productId = productId, alias = item.name))
+                        productAliasDao.insertIgnore(
+                            ProductAliasEntity(
+                                normalizedName = normalizedName,
+                                productId = productId,
+                                alias = item.name
+                            )
+                        )
                     }
 
                     database.expenseProductDao().insert(
@@ -377,7 +399,10 @@ class OperationsViewModel(
     }
 
     fun deleteExpenseProductById(id: Int) {
-        launchWithToast(R.string.toast_delete_expense_product_failed, R.string.toast_expense_product_deleted) {
+        launchWithToast(
+            R.string.toast_delete_expense_product_failed,
+            R.string.toast_expense_product_deleted
+        ) {
             database.expenseProductDao().deleteById(id)
         }
     }
@@ -392,15 +417,17 @@ class OperationsViewModel(
     fun addIncome(amountMinor: Long, currency: Currency, date: Long, onSaved: (Int) -> Unit) {
         launchWithToast(R.string.toast_save_income_failed) {
             val now = System.currentTimeMillis()
-            val id = database.incomeDao().insert(IncomeEntity(
-                amountMinor = amountMinor,
-                currency = currency,
-                note = "",
-                type = IncomeType.INCOME,
-                date = date,
-                createdAt = now,
-                updatedAt = now,
-            ))
+            val id = database.incomeDao().insert(
+                IncomeEntity(
+                    amountMinor = amountMinor,
+                    currency = currency,
+                    note = "",
+                    type = IncomeType.INCOME,
+                    date = date,
+                    createdAt = now,
+                    updatedAt = now,
+                )
+            )
             if (id == -1L) throw ToastFailure(R.string.toast_save_income_failed)
             onSaved(id.toInt())
         }

@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.core.ui
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -47,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -84,7 +84,8 @@ fun <T> Dropdown(
         newItemText = ""
     }
 
-    val currentDisplayText = if (selected != null) itemText(selected) else stringResource(R.string.not_selected)
+    val currentDisplayText =
+        if (selected != null) itemText(selected) else stringResource(R.string.not_selected)
 
     val filteredItems = remember(items, searchQuery) {
         if (searchQuery.isBlank()) items
@@ -103,9 +104,10 @@ fun <T> Dropdown(
 
     LaunchedEffect(isExpanded) { currentOnTouchChange(isExpanded) }
 
-    Column(modifier = modifier
-        .fillMaxWidth()
-        .nestedScroll(blockParentScroll)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .nestedScroll(blockParentScroll)
     ) {
         ExposedDropdownMenuBox(
             expanded = isExpanded,
@@ -124,6 +126,10 @@ fun <T> Dropdown(
                 readOnly = true,
                 singleLine = true,
                 interactionSource = interactionSource,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                ),
                 label = { Text(stringResource(R.string.select_item, itemName)) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -176,7 +182,12 @@ fun <T> Dropdown(
                                     errorBorderColor = Color.Transparent,
                                 ),
                                 placeholder = { Text(stringResource(R.string.search)) },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search)) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = stringResource(R.string.search)
+                                    )
+                                },
                                 singleLine = true
                             )
                             HorizontalDivider()

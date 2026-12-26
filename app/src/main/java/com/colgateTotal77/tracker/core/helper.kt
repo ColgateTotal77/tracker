@@ -27,7 +27,8 @@ fun parseInputToMinor(input: String?): Long? {
 }
 
 fun String.filterDecimal() = filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.')
-fun String.filterDecimalWithMinus() = (if (startsWith("-")) "-" else "") + removePrefix("-").filterDecimal()
+fun String.filterDecimalWithMinus() =
+    (if (startsWith("-")) "-" else "") + removePrefix("-").filterDecimal()
 
 private val STOP_TOKENS: Set<String> = setOf(
     "п/ет", "п/е", "м/уп", "м/у", "ж/б", "ф/пак", "д/пак", "д/п", "к/уп", "б/уп", "без/уп",
@@ -45,8 +46,8 @@ fun String.getTokensForCompare(): List<String> {
         .split(whitespacesRegex)
         .filter {
             it.isNotEmpty() &&
-            it.trim('(', ')', '.', ',', '#') !in STOP_TOKENS &&
-            it.none(Char::isDigit)
+                    it.trim('(', ')', '.', ',', '#') !in STOP_TOKENS &&
+                    it.none(Char::isDigit)
         }
         .toMutableList()
 
@@ -58,8 +59,10 @@ fun String.getTokensForCompare(): List<String> {
 private val whitespacesRegex = Regex("""\s+""")
 private val otherNumbersRegex = Regex("""\d+(?:[.,]\d+)?""")
 fun scoreSimilarity(newDisplayName: String, displayNameToCompare: String): Double {
-    val newOtherNumbers = otherNumbersRegex.findAll(newDisplayName).map { it.value.replace(',', '.') }.toSet()
-    val displayNameToCompareOtherNumbers = otherNumbersRegex.findAll(displayNameToCompare).map { it.value.replace(',', '.') }.toSet()
+    val newOtherNumbers =
+        otherNumbersRegex.findAll(newDisplayName).map { it.value.replace(',', '.') }.toSet()
+    val displayNameToCompareOtherNumbers =
+        otherNumbersRegex.findAll(displayNameToCompare).map { it.value.replace(',', '.') }.toSet()
     if (newOtherNumbers != displayNameToCompareOtherNumbers) return 0.0
 
     val newTokens = newDisplayName.getTokensForCompare()
@@ -93,7 +96,10 @@ fun scoreSimilarity(newDisplayName: String, displayNameToCompare: String): Doubl
 private fun compareTokens(tokenA: String, tokenB: String): Double {
     if (tokenA == tokenB) return 1.0
     if (tokenA == "не$tokenB" || tokenB == "не$tokenA") return 0.0
-    if (minOf(tokenA.length, tokenB.length) >= 3 && (tokenA.startsWith(tokenB) || tokenB.startsWith(tokenA))) return jaro(tokenA, tokenB)
+    if (minOf(tokenA.length, tokenB.length) >= 3 && (tokenA.startsWith(tokenB) || tokenB.startsWith(
+            tokenA
+        ))
+    ) return jaro(tokenA, tokenB)
 
     return jaroWinkler(tokenA, tokenB).takeIf { it >= 0.85 } ?: 0.0
 }

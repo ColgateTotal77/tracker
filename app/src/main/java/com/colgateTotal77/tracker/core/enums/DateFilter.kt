@@ -1,9 +1,12 @@
 package com.colgateTotal77.tracker.core.enums
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.R
 import java.text.DateFormatSymbols
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -13,13 +16,14 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
-import androidx.compose.ui.platform.LocalLocale
-import java.time.DayOfWeek
 
 data class TimeRange(var start: LocalDate?, var end: LocalDate?)
 
 fun LocalDate.startMillis(): Long = atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 fun LocalDate.endMillis(): Long = plusDays(1).startMillis() - 1
+
+fun Long.toLocalDate(): LocalDate =
+    Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 
 enum class RangeKind {
     DAY,
@@ -40,7 +44,9 @@ fun TimeRange.kind(): RangeKind {
         e == s -> RangeKind.DAY
         s.dayOfWeek == firstDayOfWeek && e == s.plusDays(6) -> RangeKind.WEEK
         s.dayOfMonth == 1 && e == s.plusMonths(1).minusDays(1) -> RangeKind.MONTH
-        s.dayOfMonth == 1 && ( s.monthValue - 1) % 3 == 0 && e == s.plusMonths(3).minusDays(1) -> RangeKind.QUARTER
+        s.dayOfMonth == 1 && (s.monthValue - 1) % 3 == 0 && e == s.plusMonths(3)
+            .minusDays(1) -> RangeKind.QUARTER
+
         s.dayOfYear == 1 && e == s.plusYears(1).minusDays(1) -> RangeKind.YEAR
         else -> RangeKind.CUSTOM
     }
@@ -60,8 +66,12 @@ fun TimeRange.move(
     return when (kind()) {
         RangeKind.DAY -> TimeRange(s.plusDays(direction), e.plusDays(direction))
         RangeKind.WEEK -> TimeRange(s.plusWeeks(direction), e.plusWeeks(direction))
-        RangeKind.MONTH -> s.plusMonths(direction).let { TimeRange(it, it.plusMonths(1).minusDays(1)) }
-        RangeKind.QUARTER -> s.plusMonths(3 * direction).let { TimeRange(it, it.plusMonths(3).minusDays(1)) }
+        RangeKind.MONTH -> s.plusMonths(direction)
+            .let { TimeRange(it, it.plusMonths(1).minusDays(1)) }
+
+        RangeKind.QUARTER -> s.plusMonths(3 * direction)
+            .let { TimeRange(it, it.plusMonths(3).minusDays(1)) }
+
         RangeKind.YEAR -> s.plusYears(direction).let { TimeRange(it, it.plusYears(1).minusDays(1)) }
         RangeKind.CUSTOM -> {
             val days = ChronoUnit.DAYS.between(s, e) + 1
@@ -73,10 +83,14 @@ fun TimeRange.move(
 val dayFormatter = DateTimeFormatter.ofPattern("dd")
 fun LocalDate.dayMonth(): String =
     "$dayOfMonth ${format(monthShortFormatter)}"
+
 val dayMonthNumberFormatter = DateTimeFormatter.ofPattern("dd.MM")
 val monthFormatter = DateTimeFormatter.ofPattern("LLLL")
 val monthShortFormatter: DateTimeFormatter = DateTimeFormatterBuilder()
-    .appendText(ChronoField.MONTH_OF_YEAR, DateFormatSymbols.getInstance().shortMonths.withIndex().associate { (i, name) -> i + 1L to name })
+    .appendText(
+        ChronoField.MONTH_OF_YEAR,
+        DateFormatSymbols.getInstance().shortMonths.withIndex()
+            .associate { (i, name) -> i + 1L to name })
     .toFormatter()
 
 val monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy")
@@ -115,12 +129,17 @@ val shortDateFormatter = DateTimeFormatter.ofPattern("dd.MM.yy")
 fun TimeRange.label(): String {
     val s = start
     val e = end
-    if (s == null) return if (e == null) stringResource(R.string.date_all_time) else stringResource(R.string.date_until, e.format(shortDateFormatter))
+    if (s == null) return if (e == null) stringResource(R.string.date_all_time) else stringResource(
+        R.string.date_until,
+        e.format(shortDateFormatter)
+    )
     if (e == null) return stringResource(R.string.date_from, s.format(shortDateFormatter))
 
     return when (kind()) {
         RangeKind.DAY -> s.dayMonth()
-        RangeKind.MONTH -> s.format(monthFormatter).replaceFirstChar { it.titlecase(LocalLocale.current.platformLocale) }
+        RangeKind.MONTH -> s.format(monthFormatter)
+            .replaceFirstChar { it.titlecase(LocalLocale.current.platformLocale) }
+
         RangeKind.QUARTER -> "${s.format(monthShortFormatter)}-${e.format(monthShortFormatter)}"
         RangeKind.YEAR -> s.year.toString()
         RangeKind.WEEK, RangeKind.CUSTOM ->

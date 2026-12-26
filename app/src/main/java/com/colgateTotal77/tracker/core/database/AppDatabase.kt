@@ -1,34 +1,25 @@
 package com.colgateTotal77.tracker.core.database
 
-import androidx.room.AutoMigration
 import androidx.room.Database
-import androidx.room.DeleteColumn
-import androidx.room.RenameTable
 import androidx.room.RoomDatabase
-import androidx.room.migration.AutoMigrationSpec
-import androidx.room.migration.Migration
-import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.sqlite.execSQL
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeDao
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
-import com.colgateTotal77.tracker.core.database.market.MarketDao
-import com.colgateTotal77.tracker.core.database.market.MarketEntity
-import com.colgateTotal77.tracker.core.database.market_tins.MarketTinDao
-import com.colgateTotal77.tracker.core.database.market_tins.MarketTinEntity
-import com.colgateTotal77.tracker.core.database.product.ProductDao
-import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.expense.ExpenseDao
 import com.colgateTotal77.tracker.core.database.expense.ExpenseEntity
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductDao
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductEntity
 import com.colgateTotal77.tracker.core.database.income.IncomeDao
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
+import com.colgateTotal77.tracker.core.database.market.MarketDao
+import com.colgateTotal77.tracker.core.database.market.MarketEntity
+import com.colgateTotal77.tracker.core.database.market_tins.MarketTinDao
+import com.colgateTotal77.tracker.core.database.market_tins.MarketTinEntity
 import com.colgateTotal77.tracker.core.database.operation.OperationDao
+import com.colgateTotal77.tracker.core.database.product.ProductDao
+import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasDao
 import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
-import com.colgateTotal77.tracker.core.enums.getPackData
-import com.colgateTotal77.tracker.core.enums.isWeight
 
 @Database(
     entities = [
@@ -108,7 +99,7 @@ abstract class AppDatabase : RoomDatabase() {
                     WHERE id = OLD.marketId;
                 END;
             """.trimIndent(),
-            
+
             "update_product_after_expense_product_creation" to """
                 CREATE TRIGGER update_product_after_expense_product_creation
                 AFTER INSERT ON expense_products

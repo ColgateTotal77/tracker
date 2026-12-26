@@ -4,21 +4,18 @@ import android.util.Base64
 import android.util.Log
 import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
 import com.colgateTotal77.tracker.core.database.expense.toDraft
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
 import org.json.JSONException
-import kotlinx.coroutines.CancellationException
-import java.io.IOException
+import org.json.JSONObject
 import java.net.URLDecoder
 import java.nio.charset.Charset
 import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "TaxApi"
 private const val CHECK_ENDPOINT = "https://cabinet.tax.gov.ua/ws/api_public/rro/chkAllWeb"
@@ -37,7 +34,7 @@ data class FiscalQrParams(
             val d = date.filter(Char::isDigit)
             val t = time.orEmpty().filter(Char::isDigit).padEnd(6, '0')
             return "${d.take(4)}-${d.substring(4, 6)}-${d.substring(6, 8)} " +
-                "${t.take(2)}:${t.substring(2, 4)}:${t.substring(4, 6)}"
+                    "${t.take(2)}:${t.substring(2, 4)}:${t.substring(4, 6)}"
         }
 }
 
@@ -109,46 +106,57 @@ object TaxApi {
         }
     }
 
-    private suspend fun fetchOnce(request: Request): Pair<String, ByteArray> = withContext(Dispatchers.IO) {
-        client.newBuilder().build().newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
-            Log.d(TAG, "checkXml HTTP ${response.code}: ${body.take(2000)}")
+    private suspend fun fetchOnce(request: Request): Pair<String, ByteArray> =
+        withContext(Dispatchers.IO) {
+            client.newBuilder().build().newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                Log.d(TAG, "checkXml HTTP ${response.code}: ${body.take(2000)}")
 
-            val json = try {
-                JSONObject(body)
-            } catch (e: JSONException) {
+                val json = try {
+                    JSONObject(body)
+                } catch (e: JSONException) {
+                    if (!response.isSuccessful) throw ReceiptHttpException(response.code)
+                    throw ReceiptDataException("Tax API returned invalid JSON", e)
+                }
+
+                fun optField(name: String) =
+                    json.optString(name).takeIf { it.isNotBlank() && it != "null" }
+
+                val apiError = optField("error_description")
+                if (apiError?.contains(
+                        "CAPTCHA",
+                        ignoreCase = true
+                    ) == true
+                ) throw CaptchaRequiredException(apiError)
+                if ((response.code == 400 || response.isSuccessful) &&
+                    apiError?.contains("Не знайдено", ignoreCase = true) == true
+                ) throw ReceiptNotFoundException(apiError)
                 if (!response.isSuccessful) throw ReceiptHttpException(response.code)
-                throw ReceiptDataException("Tax API returned invalid JSON", e)
-            }
 
-            fun optField(name: String) = json.optString(name).takeIf { it.isNotBlank() && it != "null" }
+                val resultCode = optField("resultCode")
+                val resultText = optField("resultText")
 
-            val apiError = optField("error_description")
-            if (apiError?.contains("CAPTCHA", ignoreCase = true) == true) throw CaptchaRequiredException(apiError)
-            if ((response.code == 400 || response.isSuccessful) &&
-                apiError?.contains("Не знайдено", ignoreCase = true) == true
-            ) throw ReceiptNotFoundException(apiError)
-            if (!response.isSuccessful) throw ReceiptHttpException(response.code)
+                val captchaUrl = optField("captchaUrl")
+                if (captchaUrl != null && resultCode == null) throw CaptchaRequiredException()
 
-            val resultCode = optField("resultCode")
-            val resultText = optField("resultText")
+                if (apiError != null) throw ReceiptApiException(
+                    resultCode ?: optField("error").orEmpty(), apiError
+                )
+                if (resultCode != null && resultCode != "0") throw ReceiptApiException(
+                    resultCode,
+                    resultText.orEmpty()
+                )
 
-            val captchaUrl = optField("captchaUrl")
-            if (captchaUrl != null && resultCode == null) throw CaptchaRequiredException()
-
-            if (apiError != null) throw ReceiptApiException(resultCode ?: optField("error").orEmpty(), apiError)
-            if (resultCode != null && resultCode != "0") throw ReceiptApiException(resultCode, resultText.orEmpty())
-
-            val checkXml = optField("checkXml") ?: optField("check")
+                val checkXml = optField("checkXml") ?: optField("check")
                 ?: throw ReceiptDataException("Tax API response is missing receipt XML")
-            val xmlBytes = try {
-                Base64.decode(checkXml, Base64.DEFAULT)
-            } catch (e: IllegalArgumentException) {
-                throw ReceiptDataException("Tax API returned invalid receipt encoding", e)
+                val xmlBytes = try {
+                    Base64.decode(checkXml, Base64.DEFAULT)
+                } catch (e: IllegalArgumentException) {
+                    throw ReceiptDataException("Tax API returned invalid receipt encoding", e)
+                }
+                body to xmlBytes
             }
-            body to xmlBytes
         }
-    }
 
     suspend fun fetchFiscalCheck(params: FiscalQrParams, captcha: String): FetchedCheck =
         withContext(Dispatchers.IO) {
@@ -156,7 +164,7 @@ object TaxApi {
             val check = try {
                 CheckXmlParser.parse(xmlBytes)
             } catch (e: Exception) {
-                when(e) {
+                when (e) {
                     is CancellationException -> throw e
                     else -> throw ReceiptDataException("Could not parse receipt XML", e)
                 }

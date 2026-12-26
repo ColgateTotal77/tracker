@@ -3,8 +3,8 @@ package com.colgateTotal77.tracker.core.ui.vico
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
@@ -39,7 +39,7 @@ fun rememberMarker(
     val labelBackgroundShape = MarkerCornerBasedShape(CircleShape)
     val labelBackground =
         rememberShapeComponent(
-            fill = Fill(MaterialTheme.colorScheme.background),
+            fill = Fill(MaterialTheme.colorScheme.surface),
             shape = labelBackgroundShape,
             strokeFill = Fill(MaterialTheme.colorScheme.outline),
             strokeThickness = 1.dp,
@@ -91,9 +91,9 @@ val MarkerValueFormatter = DefaultCartesianMarker.ValueFormatter { context, targ
     "${context.model.extraStore[ValuesKey][targets.first().x.toInt()]} \u20b4"
 }
 
- private class ToggleOnTapMarkerController(
-     private val onLongPress: State<(Int) -> Unit>,
- ) : CartesianMarkerController {
+private class ToggleOnTapMarkerController(
+    private val onLongPress: State<(Int) -> Unit>,
+) : CartesianMarkerController {
     private var lastTargets: List<CartesianMarker.Target>? = null
 
     override val acceptsLongPress = true
@@ -101,7 +101,8 @@ val MarkerValueFormatter = DefaultCartesianMarker.ValueFormatter { context, targ
     override fun shouldAcceptInteraction(
         interaction: Interaction,
         targets: List<CartesianMarker.Target>,
-    ) = (interaction is Interaction.Tap || interaction is Interaction.LongPress) && targets.isNotEmpty()
+    ) =
+        (interaction is Interaction.Tap || interaction is Interaction.LongPress) && targets.isNotEmpty()
 
     override fun shouldShowMarker(
         interaction: Interaction,

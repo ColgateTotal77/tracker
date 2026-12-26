@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.core.ui
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -18,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import com.colgateTotal77.tracker.R
 
 @Composable
@@ -80,7 +80,10 @@ private fun InputField(
         label = { Text(inputLabel) },
         singleLine = true,
         supportingText = {
-            if (!isValid) Text(stringResource(R.string.field_required), style = MaterialTheme.typography.bodySmall)
+            if (!isValid) Text(
+                stringResource(R.string.field_required),
+                style = MaterialTheme.typography.bodySmall
+            )
         },
         keyboardActions = KeyboardActions(onDone = {
             if (isValid && onInputDone(trimmed)) onBackToDropdown()
@@ -88,7 +91,10 @@ private fun InputField(
         trailingIcon = {
             if (isValid) {
                 CustomIconButton(onClick = { if (onInputDone(trimmed)) onBackToDropdown() }) {
-                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save_name))
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription = stringResource(R.string.save_name)
+                    )
                 }
             } else {
                 CustomIconButton(onClick = { onBackToDropdown() }) {

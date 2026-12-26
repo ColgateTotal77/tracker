@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.screens.overview
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,12 +14,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
@@ -39,31 +38,32 @@ fun ProgressBarModal(
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = !dropdownTouched,
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(
-                    stringResource(R.string.change_target),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(
+                stringResource(R.string.change_target),
+                style = MaterialTheme.typography.titleLarge,
+            )
 
-                OutlinedTextField(
-                    value = amountInput,
-                    onValueChange = { amountInput = it.filterDecimal() },
-                    label = { Text(stringResource(R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            OutlinedTextField(
+                value = amountInput,
+                onValueChange = { amountInput = it.filterDecimal() },
+                label = { Text(stringResource(R.string.amount)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                CustomButton(
-                    onClick = {
-                        onProgressBarPreferences(
-                            ProgressBarPreferences(parseInputToMinor(amountInput) ?: 1L)
-                        )
-                    },
-                    buttonText = stringResource(R.string.save_progress),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            CustomButton(
+                onClick = {
+                    onProgressBarPreferences(
+                        ProgressBarPreferences(parseInputToMinor(amountInput) ?: 1L)
+                    )
+                },
+                buttonText = stringResource(R.string.save_progress),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

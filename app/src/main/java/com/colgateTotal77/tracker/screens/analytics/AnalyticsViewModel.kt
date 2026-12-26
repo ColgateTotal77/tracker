@@ -18,7 +18,6 @@ import com.colgateTotal77.tracker.core.enums.move
 import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.ui.vico.DailySum
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,35 +28,42 @@ import kotlinx.coroutines.flow.stateIn
 
 class AnalyticsViewModel(
     private val database: AppDatabase,
-): ViewModel() {
-    private val _timeRange = MutableStateFlow(TimeRange(DateSwitchers.Month.getStartDate(), DateSwitchers.Month.getEndDate()))
+) : ViewModel() {
+    private val _timeRange = MutableStateFlow(
+        TimeRange(
+            DateSwitchers.Month.getStartDate(),
+            DateSwitchers.Month.getEndDate()
+        )
+    )
     val timeRange: StateFlow<TimeRange> = _timeRange.asStateFlow()
 
     fun onTimeRangeChanged(timeRange: TimeRange) {
         _timeRange.value = timeRange
     }
 
-    val barChartDailyData: StateFlow<List<DailySum>> = database.expenseDao().getDailySumsFlow().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
+    val barChartDailyData: StateFlow<List<DailySum>> =
+        database.expenseDao().getDailySumsFlow().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val categoriesForDonut: StateFlow<List<CategoriesForDonut>> = _timeRange.flatMapLatest { range ->
-        val previousRange = range.move(-1)
-        
-        database.productDao().getCategoriesForDonut(
-            range.start?.startMillis(),
-            range.end?.endMillis(),
-            previousRange.start?.startMillis(),
-            previousRange.end?.endMillis(),
+    val categoriesForDonut: StateFlow<List<CategoriesForDonut>> =
+        _timeRange.flatMapLatest { range ->
+            val previousRange = range.move(-1)
+
+            database.productDao().getCategoriesForDonut(
+                range.start?.startMillis(),
+                range.end?.endMillis(),
+                previousRange.start?.startMillis(),
+                previousRange.end?.endMillis(),
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList(),
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList(),
-    )
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

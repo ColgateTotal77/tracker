@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,21 +45,20 @@ fun MarketBarChart(
     val chartData = buildChartData(data, selectedDateSwitcher)
 
     val modelProducer = remember { CartesianChartModelProducer() }
-    val maxValue = chartData.values
+    val maxValue = (chartData.values
         .takeLast(if (selectedDateSwitcher == DateSwitchers.Day) 30 else 6)
         .max()
         .takeIf { it > 0 }
         ?: chartData.values.lastOrNull { it > 0 }
-        ?: 1L
-    val ceiling = maxValue * 1.1
+        ?: 1.0).toDouble()
 
     LaunchedEffect(data, selectedDateSwitcher) {
         modelProducer.runTransaction {
-            columnModel { series(chartData.values.map { minOf(it.toDouble(), ceiling) }) }
+            columnModel { series(chartData.values.map { minOf(it.toDouble(), maxValue) }) }
             extras {
                 it[ValuesKey] = chartData.values
                 it[LabelsKey] = chartData.labels
-                it[CeilingKey] = ceiling
+                it[CeilingKey] = maxValue
             }
         }
     }
@@ -79,7 +77,7 @@ fun MarketBarChart(
                         RoundedCornerShape(dimensions.cornerRadius)
                     ),
                     colors = SegmentedButtonDefaults.colors(
-                        inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                        inactiveContainerColor = MaterialTheme.colorScheme.background,
                     )
                 ) {
                     Text(stringResource(value.labelRes))

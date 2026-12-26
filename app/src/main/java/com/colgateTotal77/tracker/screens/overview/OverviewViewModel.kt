@@ -2,28 +2,28 @@ package com.colgateTotal77.tracker.screens.overview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.room.withTransaction
-import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.R
-import com.colgateTotal77.tracker.core.ui.launchWithToast
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import com.colgateTotal77.tracker.TrackerApplication
 import com.colgateTotal77.tracker.core.database.AppDatabase
-import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.CurrencyBalance
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
+import com.colgateTotal77.tracker.core.database.operation.OperationDao.Balances
 import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.IncomeType
 import com.colgateTotal77.tracker.core.enums.endMillis
 import com.colgateTotal77.tracker.core.enums.getEndDate
-import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.enums.getStartDate
+import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.ui.launchWithToast
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
 class OverviewViewModel(
@@ -48,7 +48,7 @@ class OverviewViewModel(
         )
         val previousMonthSpending = database.expenseDao().getSpending(
             monthStart.minusMonths(1).startMillis(),
-            today.minusMonths(1).endMillis(),
+            monthStart.minusDays(1).endMillis(),
         )
 
         combine(
@@ -99,7 +99,7 @@ class OverviewViewModel(
         initialValue = emptyMap(),
     )
 
-    fun insertBalanceAdjustments(adjustments: List<CurrencyBalance>) {
+    fun insertBalanceAdjustments(adjustments: List<Balances>) {
         launchWithToast(R.string.toast_save_balance_failed) {
             val now = System.currentTimeMillis()
             database.withTransaction {

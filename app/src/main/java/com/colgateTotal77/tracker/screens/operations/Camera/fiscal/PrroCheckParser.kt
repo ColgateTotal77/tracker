@@ -1,9 +1,9 @@
 package com.colgateTotal77.tracker.screens.operations.Camera.fiscal
 
-import org.w3c.dom.Element
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.enums.getPackData
 import com.colgateTotal77.tracker.core.enums.isWeight
+import org.w3c.dom.Element
 import kotlin.math.roundToInt
 
 object PrroCheckParser {
@@ -15,7 +15,8 @@ object PrroCheckParser {
 
         val orderDate = head?.textOf("ORDERDATE")
         val orderTime = head?.textOf("ORDERTIME")
-        val dateTime = listOfNotNull(orderDate, orderTime).joinToString("").takeIf { it.isNotBlank() }
+        val dateTime =
+            listOfNotNull(orderDate, orderTime).joinToString("").takeIf { it.isNotBlank() }
 
         return FiscalCheck(
             fiscalNumber = head?.textOf("CASHREGISTERNUM"),
@@ -30,7 +31,7 @@ object PrroCheckParser {
     private fun parseItem(element: Element): FiscalItem {
         val name = element.textOf("NAME")?.let(ProductNameNormalizer::repairDisplay) ?: ""
         val quantity = element.textOf("AMOUNT")?.toDoubleOrNull()
-            ?.let { (it * 1000).roundToInt()} ?: 1000
+            ?.let { (it * 1000).roundToInt() } ?: 1000
         val parsedPackage = name.getPackData()
         val price = element.textOf("PRICE")?.toMinorMinor()
         val cost = element.textOf("COST")?.toMinorMinor() ?: 0

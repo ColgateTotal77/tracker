@@ -1,8 +1,6 @@
 package com.colgateTotal77.tracker.screens.operations
 
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.ui.res.stringResource
-import com.colgateTotal77.tracker.core.ui.OneActionModal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +22,6 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -56,6 +54,7 @@ import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.enums.OperationType
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.EmptyState
+import com.colgateTotal77.tracker.core.ui.OneActionModal
 import com.colgateTotal77.tracker.core.ui.Toolbar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
@@ -74,8 +73,6 @@ import com.colgateTotal77.tracker.screens.operations.Income.IncomeCard
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun Operations(
@@ -131,7 +128,8 @@ fun Operations(
 
     LaunchedEffect(expendedId) {
         if (expendedId == null) return@LaunchedEffect
-        val index = viewModel.getOperationPosition(expendedId!!.id, expendedId!!.type) ?: return@LaunchedEffect
+        val index = viewModel.getOperationPosition(expendedId!!.id, expendedId!!.type)
+            ?: return@LaunchedEffect
 
         snapshotFlow { operations.itemCount }
             .first { it > index }
@@ -218,7 +216,8 @@ fun Operations(
             },
         ) { paddingValues ->
             if (operations.loadState.refresh is LoadState.NotLoading && operations.itemCount == 0) {
-                val isQueryActive = searchQuery.isNotBlank() || filters != OperationFilters() || timeRange.start != null || timeRange.end != null
+                val isQueryActive =
+                    searchQuery.isNotBlank() || filters != OperationFilters() || timeRange.start != null || timeRange.end != null
 
                 return@Scaffold EmptyState(
                     mainText = stringResource(if (isQueryActive) R.string.nothing_found else R.string.no_operations_yet),
@@ -232,7 +231,7 @@ fun Operations(
 
             LazyColumn(
                 state = listState,
-                modifier = Modifier.padding( horizontal = dimensions.screenHorizontalPadding),
+                modifier = Modifier.padding(horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
                     top = dimensions.searchBarHeightAndPadding,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding
@@ -243,9 +242,11 @@ fun Operations(
                     val operation = operations[index]
 
                     if (operation == null) {
-                        Box(Modifier
-                            .fillMaxWidth()
-                            .height(80.dp))
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(80.dp)
+                        )
                         return@items
                     }
 
@@ -503,7 +504,10 @@ fun Operations(
         if (isDeleteExpenseProductModalOpen) {
             OneActionModal(
                 title = stringResource(R.string.delete_product),
-                mainText = stringResource(R.string.confirm_delete_expense_product, selectedExpenseProduct!!.product.displayName),
+                mainText = stringResource(
+                    R.string.confirm_delete_expense_product,
+                    selectedExpenseProduct!!.product.displayName
+                ),
                 actionButtonText = stringResource(R.string.delete_product),
                 onDismiss = { isDeleteExpenseProductModalOpen = false },
                 onAction = {

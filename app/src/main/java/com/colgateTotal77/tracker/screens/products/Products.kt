@@ -21,10 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,10 +35,10 @@ import com.colgateTotal77.tracker.core.ui.DropdownOnIconButton
 import com.colgateTotal77.tracker.core.ui.Toolbar
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
-import com.colgateTotal77.tracker.screens.products.markets.MarketsViewModel
 import com.colgateTotal77.tracker.screens.products.markets.Markets
-import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
+import com.colgateTotal77.tracker.screens.products.markets.MarketsViewModel
 import com.colgateTotal77.tracker.screens.products.products.Products
+import com.colgateTotal77.tracker.screens.products.products.ProductsViewModel
 
 @Composable
 fun ProductsScreen(
@@ -72,7 +70,11 @@ fun ProductsScreen(
         else Markets(
             onBarLongPress = { timeRange, marketId ->
                 operationsViewModel.onTimeRangeChanged(timeRange)
-                operationsViewModel.onFiltersChanged(operationsViewModel.filters.value.copy(marketIds = setOf(marketId)))
+                operationsViewModel.onFiltersChanged(
+                    operationsViewModel.filters.value.copy(
+                        marketIds = setOf(marketId)
+                    )
+                )
                 operationsViewModel.onExpendedIdChanged(null)
                 changeTab(1)
             },
@@ -103,7 +105,9 @@ fun ProductsScreen(
                                 RoundedCornerShape(dimensions.cornerRadius)
                             ),
                             colors = SegmentedButtonDefaults.colors(
-                                inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                                inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
+                                    alpha = 0.95f
+                                ),
                             )
                         ) {
                             Text(stringResource(label))
@@ -123,10 +127,18 @@ fun ProductsScreen(
                     DropdownOnIconButton(
                         items = ProductSort.entries,
                         selected = currentSort,
-                        onSelect = { productsViewModel.onSortChanged(it ?: ProductSort.PURCHASE_COUNT_DESC) },
+                        onSelect = {
+                            productsViewModel.onSortChanged(
+                                it ?: ProductSort.PURCHASE_COUNT_DESC
+                            )
+                        },
                         itemText = { stringResource(it.labelRes) },
                         icon = {
-                            Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.sort), tint = MaterialTheme.colorScheme.primary)
+                            Icon(
+                                Icons.AutoMirrored.Filled.Sort,
+                                stringResource(R.string.sort),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         },
                     )
                 },

@@ -52,10 +52,10 @@ private val PAGE_SIZE = DpSize(360.dp, 600.dp)
 
 private const val WIDGET_ONLY_JS =
     "var s=document.createElement('style');" +
-        "s.textContent='body *{visibility:hidden!important}" +
-        "cb-captcha,cb-captcha *{visibility:visible!important}" +
-        "cb-captcha{position:fixed!important;top:0;left:0;z-index:2147483647}';" +
-        "document.head.appendChild(s);"
+            "s.textContent='body *{visibility:hidden!important}" +
+            "cb-captcha,cb-captcha *{visibility:visible!important}" +
+            "cb-captcha{position:fixed!important;top:0;left:0;z-index:2147483647}';" +
+            "document.head.appendChild(s);"
 
 class CaptchaGate {
     var params by mutableStateOf<FiscalQrParams?>(null)
@@ -91,11 +91,14 @@ fun FiscalCaptcha(gate: CaptchaGate, modifier: Modifier = Modifier) {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                     interceptToken(request, gate, context)
 
-                override fun onPageFinished(view: WebView, url: String) = view.evaluateJavascript(WIDGET_ONLY_JS, null)
+                override fun onPageFinished(view: WebView, url: String) =
+                    view.evaluateJavascript(WIDGET_ONLY_JS, null)
             }
-            ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
-                override fun shouldInterceptRequest(request: WebResourceRequest) = interceptToken(request, gate, context)
-            })
+            ServiceWorkerController.getInstance()
+                .setServiceWorkerClient(object : ServiceWorkerClient() {
+                    override fun shouldInterceptRequest(request: WebResourceRequest) =
+                        interceptToken(request, gate, context)
+                })
             loadUrl(CHECK_PAGE)
         }
     }
@@ -117,13 +120,27 @@ fun FiscalCaptcha(gate: CaptchaGate, modifier: Modifier = Modifier) {
     }
 
     val dimensions = LocalDimensions.current
-    Card(modifier.padding(dimensions.spacingMedium).zIndex(if (gate.needsUser) 1f else -1f)) {
-        Column(Modifier.padding(dimensions.contentPadding), horizontalAlignment = Alignment.CenterHorizontally) {
+    Card(
+        modifier
+            .padding(dimensions.spacingMedium)
+            .zIndex(if (gate.needsUser) 1f else -1f)
+    ) {
+        Column(
+            Modifier.padding(dimensions.contentPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(stringResource(R.string.captcha_hint), style = MaterialTheme.typography.bodyMedium)
-            Box(Modifier.padding(top = dimensions.spacingSmall).size(WIDGET_SIZE).clipToBounds()) {
+            Box(
+                Modifier
+                    .padding(top = dimensions.spacingSmall)
+                    .size(WIDGET_SIZE)
+                    .clipToBounds()
+            ) {
                 AndroidView(
                     factory = { webView },
-                    modifier = Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(PAGE_SIZE),
+                    modifier = Modifier
+                        .wrapContentSize(Alignment.TopStart, unbounded = true)
+                        .requiredSize(PAGE_SIZE),
                 )
             }
             TextButton(onClick = { gate.resolve(null) }) { Text(stringResource(R.string.cancel)) }
@@ -131,7 +148,11 @@ fun FiscalCaptcha(gate: CaptchaGate, modifier: Modifier = Modifier) {
     }
 }
 
-private fun interceptToken(request: WebResourceRequest, gate: CaptchaGate, context: Context): WebResourceResponse? {
+private fun interceptToken(
+    request: WebResourceRequest,
+    gate: CaptchaGate,
+    context: Context
+): WebResourceResponse? {
     if (request.url.path?.endsWith("chkAllWeb") != true) return null
     val token = request.url.getQueryParameter("captcha")?.takeIf { it.isNotBlank() } ?: return null
     ContextCompat.getMainExecutor(context).execute { gate.resolve(token) }

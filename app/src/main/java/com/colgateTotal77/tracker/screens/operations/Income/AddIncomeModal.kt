@@ -23,7 +23,6 @@ import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
@@ -53,44 +52,45 @@ fun AddIncomeModal(
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = !dropdownTouched
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(stringResource(R.string.add_income), style = MaterialTheme.typography.titleLarge)
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(stringResource(R.string.add_income), style = MaterialTheme.typography.titleLarge)
 
-                OutlinedTextField(
-                    value = amountInput,
-                    onValueChange = { amountInput = it.filterDecimal() },
-                    label = { Text(stringResource(R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            OutlinedTextField(
+                value = amountInput,
+                onValueChange = { amountInput = it.filterDecimal() },
+                label = { Text(stringResource(R.string.amount)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                Dropdown(
-                    onTouchChange = { dropdownTouched = it },
-                    items = Currency.entries,
-                    selected = currency,
-                    onSelect = { it?.let { currency = it } },
-                    itemText = { it.dropdownText(context) },
-                    itemName = stringResource(R.string.currency),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            Dropdown(
+                onTouchChange = { dropdownTouched = it },
+                items = Currency.entries,
+                selected = currency,
+                onSelect = { it?.let { currency = it } },
+                itemText = { it.dropdownText(context) },
+                itemName = stringResource(R.string.currency),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                DateTimeInputField(
-                    value = selectedDate,
-                    onDatePickerModalOpen = { isDatePickerOpen = true },
-                )
+            DateTimeInputField(
+                value = selectedDate,
+                onDatePickerModalOpen = { isDatePickerOpen = true },
+            )
 
-                CustomButton(
-                    onClick = {
-                        val amount = amountMinor ?: return@CustomButton
-                        onAdd(amount, currency, selectedDate.startMillis())
-                    },
-                    buttonText = stringResource(R.string.save_income),
-                    enabled = amountMinor != null,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            CustomButton(
+                onClick = {
+                    val amount = amountMinor ?: return@CustomButton
+                    onAdd(amount, currency, selectedDate.startMillis())
+                },
+                buttonText = stringResource(R.string.save_income),
+                enabled = amountMinor != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 

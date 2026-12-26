@@ -203,7 +203,9 @@
     <string name="spending_more">▲ На %1$d%% більше, ніж на цей час минулого місяця</string>
     <string name="spending_less">▼ На %1$d%% менше, ніж на цей час минулого місяця</string>
     <string name="spending_same">Так само, як на цей час минулого місяця</string>
-    <string name="budget_left">Залишилося %1$s · приблизно %2$s на день</string>
+    <string name="budget_month_remaining">%1$s · залишилося</string>
+    <string name="budget_left">~%1$s на день · ще %2$s днів</string>
     <string name="budget_exceeded">Бюджет перевищено на %1$s</string>
+    <string name="budget_forecast">У такому темпі буде ~%1$s ₴ до кінця місяця</string>
     <string name="top_categories">Найбільші витрати місяця</string>
 </resources>

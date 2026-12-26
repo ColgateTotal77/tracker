@@ -1,11 +1,9 @@
 package com.colgateTotal77.tracker.screens.products.markets
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,14 +24,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.formatTimestamp
-import com.colgateTotal77.tracker.core.ui.CardWrapper
+import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -57,76 +55,75 @@ fun MarketCard(
         else flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    CardWrapper(contentPadding = PaddingValues(0.dp)) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
+    Card {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(dimensions.cornerRadius))
+                .clickable { expanded = !expanded }
+                .padding(dimensions.contentPadding),
+            horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconAnchorBox(bgColor = MaterialTheme.colorScheme.secondaryContainer) {
+                Icon(
+                    imageVector = Icons.Rounded.ShoppingCart,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+            Text(
+                text = market.name.orEmpty()
+                    .ifBlank { stringResource(R.string.unnamed_market, market.id) },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (market.lastVisited > 0) {
+                Text(
+                    text = formatTimestamp(market.lastVisited),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(dimensions.cornerRadius))
-                    .clickable { expanded = !expanded }
                     .padding(dimensions.contentPadding),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
-                IconAnchorBox(bgColor =  MaterialTheme.colorScheme.secondaryContainer) {
-                    Icon(
-                        imageVector = Icons.Rounded.ShoppingCart,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-                Text(
-                    text = market.name.orEmpty().ifBlank { stringResource(R.string.unnamed_market, market.id) },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 )
-                if (market.lastVisited > 0) {
-                    Text(
-                        text = formatTimestamp(market.lastVisited),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-            }
 
-            AnimatedVisibility(visible = expanded) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(dimensions.contentPadding),
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
+                if (marketDailySum.isNotEmpty()) MarketBarChart(
+                    marketDailySum,
+                    onBarLongPress = onBarLongPress
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
+                    modifier = Modifier.padding(top = dimensions.spacingSmall)
                 ) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                    CustomButton(
+                        onClick = onEdit,
+                        buttonText = stringResource(R.string.edit_market),
+                        icon = Icons.Rounded.Edit,
+                        modifier = Modifier.weight(1f)
                     )
 
-                    if (marketDailySum.isNotEmpty()) MarketBarChart(
-                        marketDailySum,
-                        onBarLongPress = onBarLongPress
+                    CustomButton(
+                        onClick = onDelete,
+                        buttonText = stringResource(R.string.delete_market),
+                        icon = Icons.Rounded.Delete,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                        modifier = Modifier.padding(top = dimensions.spacingSmall)
-                    ) {
-                        CustomButton(
-                            onClick = onEdit,
-                            buttonText = stringResource(R.string.edit_market),
-                            icon = Icons.Rounded.Edit,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        CustomButton(
-                            onClick = onDelete,
-                            buttonText = stringResource(R.string.delete_market),
-                            icon = Icons.Rounded.Delete,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
                 }
             }
         }

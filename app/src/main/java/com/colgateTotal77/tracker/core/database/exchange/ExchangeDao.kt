@@ -2,9 +2,9 @@ package com.colgateTotal77.tracker.core.database.exchange
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import androidx.room.OnConflictStrategy
 
 @Dao
 interface ExchangeDao {

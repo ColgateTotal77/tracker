@@ -1,10 +1,8 @@
 package com.colgateTotal77.tracker.core.database.product
 
-import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Index
 import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.enums.PackageUnit
 

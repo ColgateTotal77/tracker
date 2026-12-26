@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.screens.overview
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -13,13 +12,12 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.operation.OperationForOverview
 import com.colgateTotal77.tracker.core.enums.OperationId
+import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
-import com.colgateTotal77.tracker.screens.operations.OperationsViewModel
 
 @Composable
 fun RecentOperations(
@@ -29,9 +27,11 @@ fun RecentOperations(
 ) {
     val dimensions = LocalDimensions.current
 
-    Column {
+    Card {
         Row(
-            modifier = Modifier.padding(start = dimensions.contentPadding),
+            modifier = Modifier
+                .padding(horizontal = dimensions.contentPadding)
+                .padding(top = dimensions.spacingSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -41,7 +41,10 @@ fun RecentOperations(
             )
 
             CustomIconButton(onClick = onQrCode) {
-                Icon(Icons.Default.QrCode2, contentDescription = stringResource(R.string.open_camera))
+                Icon(
+                    Icons.Default.QrCode2,
+                    contentDescription = stringResource(R.string.open_camera)
+                )
             }
         }
 

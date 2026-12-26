@@ -25,8 +25,11 @@ class SettingsPreferences(
         val savedString = prefs[SETTINGS_KEY]
         if (savedString.isNullOrEmpty()) return@map SettingsPref()
 
-        try { Json.decodeFromString<SettingsPref>(savedString) }
-        catch (e: Exception) { SettingsPref() }
+        try {
+            Json.decodeFromString<SettingsPref>(savedString)
+        } catch (e: Exception) {
+            SettingsPref()
+        }
     }
 
     suspend fun updateSettings(settings: SettingsPref) {

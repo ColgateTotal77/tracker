@@ -7,7 +7,6 @@ import com.colgateTotal77.tracker.core.database.expense.ExpenseEntity
 import com.colgateTotal77.tracker.core.database.expense.ExpenseWithMarket
 import com.colgateTotal77.tracker.core.database.expense.ExpenseWithProducts
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
-import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.OperationType
 
 data class OperationEntity(

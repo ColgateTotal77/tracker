@@ -1,19 +1,18 @@
 package com.colgateTotal77.tracker.core.database.expense
 
-import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
-import androidx.room.PrimaryKey
-import androidx.room.Index
 import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import androidx.room.Relation
-import com.colgateTotal77.tracker.core.database.market.MarketChoice
-import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductEntity
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductWithProduct
-import com.colgateTotal77.tracker.core.enums.ExpenseStatus
-import com.colgateTotal77.tracker.core.enums.ExpenseSource
+import com.colgateTotal77.tracker.core.database.market.MarketChoice
+import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.ExpenseSource
+import com.colgateTotal77.tracker.core.enums.ExpenseStatus
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalCheck
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalItem
 

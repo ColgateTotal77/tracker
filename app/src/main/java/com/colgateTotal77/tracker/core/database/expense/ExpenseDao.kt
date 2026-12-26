@@ -2,19 +2,21 @@ package com.colgateTotal77.tracker.core.database.expense
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import androidx.room.OnConflictStrategy
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.ui.vico.DailySum
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExpenseDao {
-    @Query("""
+    @Query(
+        """
         SELECT * FROM expenses 
         WHERE fiscalId = :fiscalId
-    """)
+    """
+    )
     suspend fun getTransactionByFiscalId(fiscalId: String): ExpenseEntity
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -29,29 +31,34 @@ interface ExpenseDao {
     @Query("DELETE FROM `expenses` WHERE id = :id")
     suspend fun deleteById(id: Int)
 
-    data class CurrencyBalance(
+    data class OverviewBalances(
         val currency: Currency,
         val amountMinor: Long,
+        val date: Long
     )
 
-    @Query("""
-        SELECT currency, SUM(amountMinor * currencyChangeRate) as amountMinor                                                                                          
+    @Query(
+        """
+        SELECT currency, SUM(amountMinor * currencyChangeRate) as amountMinor, date                                                                                        
         FROM expenses
         WHERE (:startTime IS NULL OR date >= :startTime)
             AND (:endTime IS NULL OR date <= :endTime)
-        GROUP BY currency
-    """)
-    fun getSpending(startTime: Long, endTime: Long): Flow<List<CurrencyBalance>>
+        GROUP BY currency, date(date / 1000, 'unixepoch', 'localtime')
+    """
+    )
+    fun getSpending(startTime: Long, endTime: Long): Flow<List<OverviewBalances>>
 
     @Query("UPDATE expenses SET marketId = :toId WHERE marketId = :fromId")
     suspend fun moveMarket(fromId: Int, toId: Int)
 
-    @Query("""
+    @Query(
+        """
         SELECT 
             date(date / 1000, 'unixepoch', 'localtime') AS day,
             SUM(amountMinor * currencyChangeRate) as amount
         FROM expenses
         GROUP BY day
-    """)
+    """
+    )
     fun getDailySumsFlow(): Flow<List<DailySum>>
 }

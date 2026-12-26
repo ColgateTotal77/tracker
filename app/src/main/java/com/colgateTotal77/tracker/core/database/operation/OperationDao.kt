@@ -4,14 +4,15 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
-import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.CurrencyBalance
+import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.OperationType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OperationDao {
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT id AS expenseId, NULL AS incomeId, NULL AS exchangeId, 'EXPENSE' AS type, date                                                                                                                                                                                                                                            
         FROM expenses                                                                                                                                                                                                                                                
         WHERE COALESCE('EXPENSE' IN (:operationTypes), 1)
@@ -49,7 +50,8 @@ interface OperationDao {
             AND (:searchQuery = '' OR note LIKE '%' || :searchQuery || '%')
                                                                                                                                                                                                                                                                        
         ORDER BY date DESC, expenseId DESC, incomeId DESC, exchangeId DESC 
-    """)
+    """
+    )
     fun query(
         searchQuery: String,
         startTime: Long?,
@@ -61,7 +63,8 @@ interface OperationDao {
     ): PagingSource<Int, OperationWithDetails>
 
     @Transaction
-    @Query("""                                                                                                                       
+    @Query(
+        """                                                                                                                       
         SELECT id AS expenseId, NULL AS incomeId, NULL AS exchangeId, 'EXPENSE' AS type, date                                                                                                                                                                                                                                            
         FROM expenses                                                                                                                                                                                                                                                             
                                                                                                                                                                                                                                                                          
@@ -78,10 +81,12 @@ interface OperationDao {
                                                                                                                                                                                                                                                                          
         ORDER BY date DESC, expenseId DESC, incomeId DESC, exchangeId DESC                                                                                               
         LIMIT 3                                                                                                                      
-    """)
+    """
+    )
     fun getRecent(): Flow<List<OperationForOverview>>
 
-    @Query("""                                                                                                                       
+    @Query(
+        """                                                                                                                       
         WITH operations AS (                                                                                                         
         SELECT id, 'EXPENSE' AS type, 3 AS priority, date                                                                        
         FROM expenses                                                                                                            
@@ -136,7 +141,8 @@ interface OperationDao {
         )                                                                                                                            
        FROM operations AS target                                                                                                    
        WHERE target.id = :id AND target.type = :type                                                                                
-    """)
+    """
+    )
     suspend fun getPosition(
         id: Int,
         type: OperationType,
@@ -149,7 +155,13 @@ interface OperationDao {
         operationTypes: List<OperationType>? = null,
     ): Int?
 
-    @Query("""
+    data class Balances(
+        val currency: Currency,
+        val amountMinor: Long,
+    )
+
+    @Query(
+        """
         SELECT currency, SUM(amount) AS amountMinor                                                                                              
         FROM (                                                                                                                       
             SELECT currency, -CAST(amountMinor AS INTEGER) AS amount                                                                           
@@ -171,6 +183,7 @@ interface OperationDao {
             FROM exchanges
         )
         GROUP BY currency
-    """)
-    fun getBalance(): Flow<List<CurrencyBalance>>
+    """
+    )
+    fun getBalance(): Flow<List<Balances>>
 }

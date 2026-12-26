@@ -34,8 +34,11 @@ class OverviewPreferences(
         val savedString = prefs[PROGRESS_BAR_SETTINGS_KEY]
         if (savedString.isNullOrEmpty()) return@map ProgressBarPreferences()
 
-        try { Json.decodeFromString<ProgressBarPreferences>(savedString) }
-        catch (e: Exception) { ProgressBarPreferences() }
+        try {
+            Json.decodeFromString<ProgressBarPreferences>(savedString)
+        } catch (e: Exception) {
+            ProgressBarPreferences()
+        }
     }
 
     suspend fun updateProgressBarPreferences(progressBarSettings: ProgressBarPreferences) {
@@ -48,8 +51,11 @@ class OverviewPreferences(
         val savedString = prefs[EXCHANGE_RATES_KEY]
         if (savedString.isNullOrEmpty()) return@map ExchangeRatesPreferences()
 
-        try { Json.decodeFromString<ExchangeRatesPreferences>(savedString) }
-        catch (e: Exception) { ExchangeRatesPreferences() }
+        try {
+            Json.decodeFromString<ExchangeRatesPreferences>(savedString)
+        } catch (e: Exception) {
+            ExchangeRatesPreferences()
+        }
     }
 
     suspend fun updateExchangeRatesPreferences(exchangeRates: ExchangeRatesPreferences) {

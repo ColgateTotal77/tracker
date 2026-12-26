@@ -1,6 +1,5 @@
 package com.colgateTotal77.tracker.screens.operations.Expense
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.ProductNameNormalizer
@@ -26,7 +26,6 @@ import com.colgateTotal77.tracker.core.enums.PackageUnit
 import com.colgateTotal77.tracker.core.filterDecimal
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
-import com.colgateTotal77.tracker.core.ui.CardWrapper
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DropdownInput
 import com.colgateTotal77.tracker.core.ui.InputWithDropdown
@@ -52,91 +51,94 @@ fun AddExpenseProductModal(
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = !dropdownTouched,
     ) {
-        CardWrapper(modifier = Modifier.padding(dimensions.screenHorizontalPadding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)) {
-                Text(
-                    stringResource(R.string.add_product),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+        Column(
+            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        ) {
+            Text(
+                stringResource(R.string.add_product),
+                style = MaterialTheme.typography.titleLarge,
+            )
 
-                DropdownInput(
-                    onTouchChange = { dropdownTouched = it },
-                    items = products,
-                    itemName = stringResource(R.string.product),
-                    inputLabel = stringResource(R.string.new_product_name),
-                    itemText = { it?.displayName ?: ""},
-                    selected = selectedProduct,
-                    onSelect = {
-                        selectedProduct = it
-                        if (unitPriceInput == "") unitPriceInput = selectedProduct!!.lastPrice.toString()
-                   },
-                    modifier = Modifier.fillMaxWidth(),
-                    onInputDone = { newName ->
-                        val normalizedName = ProductNameNormalizer.normalize(newName)
+            DropdownInput(
+                onTouchChange = { dropdownTouched = it },
+                items = products,
+                itemName = stringResource(R.string.product),
+                inputLabel = stringResource(R.string.new_product_name),
+                itemText = { it?.displayName ?: "" },
+                selected = selectedProduct,
+                onSelect = {
+                    selectedProduct = it
+                    if (unitPriceInput == "") unitPriceInput =
+                        selectedProduct!!.lastPrice.toString()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                onInputDone = { newName ->
+                    val normalizedName = ProductNameNormalizer.normalize(newName)
 
-                        selectedProduct = products.find {
-                            ProductNameNormalizer.normalize(it.displayName) == normalizedName
-                        } ?: ProductEntity(
-                            displayName = newName,
-                            lastPrice = 0,
-                            createdAt = 0,
-                            updatedAt = 0,
-                        )
+                    selectedProduct = products.find {
+                        ProductNameNormalizer.normalize(it.displayName) == normalizedName
+                    } ?: ProductEntity(
+                        displayName = newName,
+                        lastPrice = 0,
+                        createdAt = 0,
+                        updatedAt = 0,
+                    )
 
-                        true
-                    },
-                    isInputOpen = isProductInputOpen,
-                    onIsInputOpenChange = { isProductInputOpen = it },
-                    additionalBottomContent = {
-                        CustomButton(
-                            onClick = { isProductInputOpen = true },
-                            buttonText = stringResource(R.string.add_product),
-                            icon = Icons.Rounded.Add,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    },
-                )
+                    true
+                },
+                isInputOpen = isProductInputOpen,
+                onIsInputOpenChange = { isProductInputOpen = it },
+                additionalBottomContent = {
+                    CustomButton(
+                        onClick = { isProductInputOpen = true },
+                        buttonText = stringResource(R.string.add_product),
+                        icon = Icons.Rounded.Add,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+            )
 
-                InputWithDropdown(
-                    value = quantityInput,
-                    onValueChange = { quantityInput = it },
-                    selectedInDropdown = selectedUnit,
-                    dropdownItems = PackageUnit.entries,
-                    onDropdownSelect = { newUnit ->
-                        selectedUnit = newUnit
-                    },
-                    dropdownItemText = { it.label },
-                    label = stringResource(R.string.quantity),
-                    dropdownContentDescription = stringResource(R.string.select_unit),
-                )
+            InputWithDropdown(
+                value = quantityInput,
+                onValueChange = { quantityInput = it },
+                selectedInDropdown = selectedUnit,
+                dropdownItems = PackageUnit.entries,
+                onDropdownSelect = { newUnit ->
+                    selectedUnit = newUnit
+                },
+                dropdownItemText = { it.label },
+                label = stringResource(R.string.quantity),
+                dropdownContentDescription = stringResource(R.string.select_unit),
+            )
 
-                OutlinedTextField(
-                    value = unitPriceInput,
-                    onValueChange = { unitPriceInput = it.filterDecimal() },
-                    label = { Text(stringResource(R.string.unit_price)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            OutlinedTextField(
+                value = unitPriceInput,
+                onValueChange = { unitPriceInput = it.filterDecimal() },
+                label = { Text(stringResource(R.string.unit_price)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                CustomButton(
-                    onClick = {
-                        val productChoice =
-                            if (selectedProduct?.id == 0) ProductChoice.New(selectedProduct!!.displayName)
-                            else ProductChoice.Existing(selectedProduct!!)
+            CustomButton(
+                onClick = {
+                    val productChoice =
+                        if (selectedProduct?.id == 0) ProductChoice.New(selectedProduct!!.displayName)
+                        else ProductChoice.Existing(selectedProduct!!)
 
-                        val rawQuantity = quantityInput.toDoubleOrNull() ?: return@CustomButton
-                        val unitPriceMinor = parseInputToMinor(unitPriceInput) ?: return@CustomButton
-                        val quantity = (rawQuantity * 1000).roundToInt()
+                    val rawQuantity = quantityInput.toDoubleOrNull() ?: return@CustomButton
+                    val unitPriceMinor = parseInputToMinor(unitPriceInput) ?: return@CustomButton
+                    val quantity = (rawQuantity * 1000).roundToInt()
 
-                        if (quantity <= 0 || unitPriceMinor <= 0) return@CustomButton
+                    if (quantity <= 0 || unitPriceMinor <= 0) return@CustomButton
 
-                        onAdd(productChoice, quantity, unitPriceMinor)
-                    },
-                    buttonText = stringResource(R.string.save_product),
-                    enabled = !selectedProduct?.displayName.isNullOrBlank() && !isProductInputOpen,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+                    onAdd(productChoice, quantity, unitPriceMinor)
+                },
+                buttonText = stringResource(R.string.save_product),
+                enabled = !selectedProduct?.displayName.isNullOrBlank() && !isProductInputOpen,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
+

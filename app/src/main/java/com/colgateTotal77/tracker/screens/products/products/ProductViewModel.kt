@@ -10,27 +10,24 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.room.withTransaction
+import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.TrackerApplication
+import com.colgateTotal77.tracker.core.ProductClassifier
+import com.colgateTotal77.tracker.core.ProductNameNormalizer
 import com.colgateTotal77.tracker.core.database.AppDatabase
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
+import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.product.ProductFromQuery
+import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
 import com.colgateTotal77.tracker.core.enums.ProductSort
-import com.colgateTotal77.tracker.core.enums.startMillis
+import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.enums.endMillis
-import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.core.enums.startMillis
 import com.colgateTotal77.tracker.core.ui.AppToast
 import com.colgateTotal77.tracker.core.ui.ToastFailure
 import com.colgateTotal77.tracker.core.ui.launchWithToast
-import androidx.room.withTransaction
-import com.colgateTotal77.tracker.core.ProductClassifier
-import com.colgateTotal77.tracker.core.ProductNameNormalizer
-import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
-import com.colgateTotal77.tracker.core.database.product_alias.ProductAliasEntity
-import com.colgateTotal77.tracker.core.enums.OperationId
-import com.colgateTotal77.tracker.core.enums.OperationType
-import com.colgateTotal77.tracker.core.enums.TimeRange
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -41,13 +38,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlin.collections.ifEmpty
+import kotlinx.coroutines.withContext
 
 
 class ProductsViewModel(
     private val database: AppDatabase,
     private val classifier: ProductClassifier,
-): ViewModel() {
+) : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -129,7 +126,8 @@ class ProductsViewModel(
         launchWithToast(R.string.toast_save_product_failed) {
             val restored = database.withTransaction {
                 val productDao = database.productDao()
-                val existingId = database.productAliasDao().getProductIdByNormalizedName(ProductNameNormalizer.normalize(product.displayName))
+                val existingId = database.productAliasDao()
+                    .getProductIdByNormalizedName(ProductNameNormalizer.normalize(product.displayName))
                 if (existingId != null) {
                     val existingProduct = productDao.getById(existingId)
                     if (!existingProduct.isArchived) throw ToastFailure(R.string.toast_duplicate_product)

@@ -1,33 +1,33 @@
 {
- "classes": [
-  "alcohol",
-  "bread",
-  "cafe",
-  "car",
-  "clothes",
-  "cosmetics",
-  "dairy",
-  "drinks",
-  "electronics",
-  "frozen",
-  "fuel",
-  "household",
-  "kids",
-  "meat",
-  "pantry",
-  "pets",
-  "pharmacy",
-  "produce",
-  "repair",
-  "stationery",
-  "sweets",
-  "tobacco"
- ],
- "buckets": 131072,
- "max_len": 160,
- "ngrams": [
-  2,
-  3,
-  4
- ]
+  "classes": [
+    "alcohol",
+    "bread",
+    "cafe",
+    "car",
+    "clothes",
+    "cosmetics",
+    "dairy",
+    "drinks",
+    "electronics",
+    "frozen",
+    "fuel",
+    "household",
+    "kids",
+    "meat",
+    "pantry",
+    "pets",
+    "pharmacy",
+    "produce",
+    "repair",
+    "stationery",
+    "sweets",
+    "tobacco"
+  ],
+  "buckets": 131072,
+  "max_len": 160,
+  "ngrams": [
+    2,
+    3,
+    4
+  ]
 }

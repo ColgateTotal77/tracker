@@ -1,11 +1,9 @@
 package com.colgateTotal77.tracker.screens.products.products
 
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,18 +22,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
 import com.colgateTotal77.tracker.core.database.product.ProductFromQuery
 import com.colgateTotal77.tracker.core.database.product.quantityUnit
-import com.colgateTotal77.tracker.core.enums.PackageUnit
 import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
-import com.colgateTotal77.tracker.core.ui.CardWrapper
+import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
@@ -59,100 +56,101 @@ fun ProductCard(
         else flowOf(emptyList())
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    CardWrapper(contentPadding = PaddingValues(0.dp)) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(dimensions.cornerRadius))
-                    .clickable { onExpandedChange() }
-                    .padding(dimensions.contentPadding),
-                horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconAnchorBox(bgColor = MaterialTheme.colorScheme.secondaryContainer) {
-                    Icon(
-                        imageVector = Icons.Rounded.ShoppingBag,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
-                ) {
-                    Text(
-                        text = product.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = formatProductMeasure(product.quantityUnit(), productFromQuery.purchaseCount),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
-                ) {
-                    Text(
-                        text = formatMoney(product.lastPrice),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = formatMoney(productFromQuery.spentMinor),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+    Card {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(dimensions.cornerRadius))
+                .clickable { onExpandedChange() }
+                .padding(dimensions.contentPadding),
+            horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconAnchorBox(bgColor = MaterialTheme.colorScheme.secondaryContainer) {
+                Icon(
+                    imageVector = Icons.Rounded.ShoppingBag,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
             }
 
-            AnimatedVisibility(visible = isExpanded) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(dimensions.contentPadding),
-                    verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
-                ) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.surfaceVariant
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
+            ) {
+                Text(
+                    text = product.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = formatProductMeasure(
+                        product.quantityUnit(),
+                        productFromQuery.purchaseCount
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
+            ) {
+                Text(
+                    text = formatMoney(product.lastPrice),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = formatMoney(productFromQuery.spentMinor),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = isExpanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensions.contentPadding),
+                verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
+            ) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                )
+
+                if (pricePoints.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.price_history),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    if (pricePoints.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.price_history),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    ProductChart(pricePoints, product.quantityUnit())
+                }
 
-                        ProductChart(pricePoints, product.quantityUnit())
-                    }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
+                    modifier = Modifier.padding(top = dimensions.spacingSmall)
+                ) {
+                    CustomButton(
+                        onClick = onEdit,
+                        buttonText = stringResource(R.string.edit_product),
+                        icon = Icons.Rounded.Edit,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),
-                        modifier = Modifier.padding(top = dimensions.spacingSmall)
-                    ) {
-                        CustomButton(
-                            onClick = onEdit,
-                            buttonText = stringResource(R.string.edit_product),
-                            icon = Icons.Rounded.Edit,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        CustomButton(
-                            onClick = onDelete,
-                            buttonText = stringResource(R.string.delete_product),
-                            icon = Icons.Rounded.Delete,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    CustomButton(
+                        onClick = onDelete,
+                        buttonText = stringResource(R.string.delete_product),
+                        icon = Icons.Rounded.Delete,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }

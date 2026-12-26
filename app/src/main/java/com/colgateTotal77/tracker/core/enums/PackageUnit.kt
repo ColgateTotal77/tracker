@@ -17,7 +17,11 @@ fun String.isWeight(quantity: Int?): Boolean {
     }
 }
 
-data class Package(val amount: Int? = null, val unit: PackageUnit? = null, val range: IntRange = IntRange.EMPTY)
+data class Package(
+    val amount: Int? = null,
+    val unit: PackageUnit? = null,
+    val range: IntRange = IntRange.EMPTY
+)
 
 fun String.getPackData(): Package {
     val match = Regex(
@@ -49,7 +53,7 @@ fun formatProductMeasure(packageUnit: PackageUnit, quantity: Int): String {
     val df = DecimalFormat("#.###")
     return when (packageUnit) {
         PackageUnit.PCS -> "${quantity / 1000}x"
-        PackageUnit.KG-> if (quantity < 1000) "$quantity g" else "${df.format(quantity / 1000.0)} kg"
+        PackageUnit.KG -> if (quantity < 1000) "$quantity g" else "${df.format(quantity / 1000.0)} kg"
         PackageUnit.L -> if (quantity < 1000) "$quantity ml" else "${df.format(quantity / 1000.0)} l"
     }
 }

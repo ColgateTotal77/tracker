@@ -2,11 +2,11 @@ package com.colgateTotal77.tracker
 
 import android.app.Application
 import androidx.room.Room
+import com.colgateTotal77.tracker.core.ProductClassifier
 import com.colgateTotal77.tracker.core.dataStore
 import com.colgateTotal77.tracker.core.database.AppDatabase
 import com.colgateTotal77.tracker.screens.overview.OverviewPreferences
 import com.colgateTotal77.tracker.screens.settings.SettingsPreferences
-import com.colgateTotal77.tracker.core.ProductClassifier
 
 class TrackerApplication : Application() {
     val database by lazy {

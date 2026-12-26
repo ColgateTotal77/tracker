@@ -1,10 +1,10 @@
 package com.colgateTotal77.tracker.core.database.product_alias
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
-import androidx.room.Index
 import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
+import androidx.room.Index
+import androidx.room.PrimaryKey
 import com.colgateTotal77.tracker.core.database.product.ProductEntity
 
 @Entity(

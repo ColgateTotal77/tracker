@@ -1,9 +1,7 @@
 package com.colgateTotal77.tracker.core.database.market
 
-import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Index
 
 @Entity(tableName = "markets")
 data class MarketEntity(

@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.FlashlightOff
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +44,9 @@ import com.colgateTotal77.tracker.core.database.expense.ExpenseDraft
 import com.colgateTotal77.tracker.core.ui.AppToast
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
 import com.colgateTotal77.tracker.core.ui.ToastType
+import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.CaptchaGate
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.CaptchaRequiredException
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FetchedCheck
-import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.CaptchaGate
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalCaptcha
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.FiscalQrParams
 import com.colgateTotal77.tracker.screens.operations.Camera.fiscal.ReceiptNotFoundException
@@ -165,6 +164,7 @@ fun ScannerPreview(
                                     when (e) {
                                         is ReceiptNotFoundException if isRecentReceipt(params) ->
                                             R.string.receipt_not_loaded_yet
+
                                         is ReceiptNotFoundException -> R.string.receipt_not_found
                                         is IOException -> R.string.network_error_check
                                         else -> R.string.receipt_load_failed
@@ -225,7 +225,8 @@ fun ScannerPreview(
                     var last = 0L
                     while (true) {
                         withFrameNanos { now ->
-                            if (last != 0L) angle = (angle + (now - last) / 1_000_000f * 0.25f) % 360f
+                            if (last != 0L) angle =
+                                (angle + (now - last) / 1_000_000f * 0.25f) % 360f
                             last = now
                         }
                     }
@@ -234,7 +235,10 @@ fun ScannerPreview(
                     Icons.Default.Refresh,
                     contentDescription = resources.getString(R.string.processing),
                     tint = Color(0xFF70BF73),
-                    modifier = Modifier.padding(end = 4.dp).size(22.dp).rotate(angle),
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .size(22.dp)
+                        .rotate(angle),
                 )
             }
             CustomIconButton(
@@ -246,7 +250,7 @@ fun ScannerPreview(
                 Icon(
                     if (isTorchOn) Icons.Default.FlashlightOn else Icons.Default.FlashlightOff,
                     contentDescription = resources.getString(R.string.toggle_flashlight),
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = Color.White,
                 )
             }
         }
@@ -255,7 +259,11 @@ fun ScannerPreview(
             onClick = onClose,
             modifier = Modifier.align(Alignment.TopStart),
         ) {
-            Icon(Icons.Default.Close, contentDescription = resources.getString(R.string.close), tint = MaterialTheme.colorScheme.onPrimary)
+            Icon(
+                Icons.Default.Close,
+                contentDescription = resources.getString(R.string.close),
+                tint = Color.White
+            )
         }
 
         FiscalCaptcha(captchaGate, Modifier.align(Alignment.BottomCenter))

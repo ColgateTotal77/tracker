@@ -11,7 +11,7 @@ import org.json.JSONException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-class ExchangeRatesWorker (
+class ExchangeRatesWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
