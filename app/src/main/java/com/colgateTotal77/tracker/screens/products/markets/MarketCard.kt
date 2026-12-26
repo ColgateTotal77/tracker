@@ -95,7 +95,11 @@ fun MarketCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(dimensions.contentPadding),
+                    .padding(
+                        start = dimensions.contentPadding,
+                        end = dimensions.contentPadding,
+                        bottom = dimensions.contentPadding,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
                 HorizontalDivider(

@@ -160,10 +160,10 @@ fun TimeRange.yearLabel(): String? {
     }
 }
 
-enum class DateSwitchers(val labelRes: Int) {
-    Month(R.string.date_switcher_month),
-    Week(R.string.date_switcher_week),
-    Day(R.string.date_switcher_day),
+enum class DateSwitchers(val labelRes: Int, val shortLabelRes: Int) {
+    Month(R.string.date_switcher_month, R.string.date_switcher_month_short),
+    Week(R.string.date_switcher_week, R.string.date_switcher_week_short),
+    Day(R.string.date_switcher_day, R.string.date_switcher_day_short),
 }
 
 fun DateSwitchers.getStartDate(): LocalDate {

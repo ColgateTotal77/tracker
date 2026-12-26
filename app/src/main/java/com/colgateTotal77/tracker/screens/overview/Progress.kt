@@ -43,7 +43,6 @@ import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import java.time.LocalDate
-import java.time.format.TextStyle
 
 data class ProgressState(
     val settings: ProgressBarPreferences = ProgressBarPreferences(),
@@ -98,7 +97,7 @@ fun Progress(
                     Text(
                         text = stringResource(
                             R.string.budget_month_remaining,
-                            today.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+                            today.format(monthFormatter)
                                 .replaceFirstChar { it.titlecase(locale) },
                         ),
                         style = MaterialTheme.typography.titleMedium,
@@ -169,8 +168,7 @@ fun Progress(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         today.format(monthFormatter)
-                            .replaceFirstChar { it.titlecase(locale) }, maxLines = 1
-                    )
+                            .replaceFirstChar { it.titlecase(locale) })
 
                     Spacer(Modifier.width(dimensions.spacingMedium))
 
@@ -182,8 +180,7 @@ fun Progress(
                     Spacer(Modifier.width(4.dp))
                     Text(
                         today.minusMonths(1).format(monthFormatter)
-                            .replaceFirstChar { it.titlecase(locale) }, maxLines = 1
-                    )
+                            .replaceFirstChar { it.titlecase(locale) })
                 }
 
                 Text(

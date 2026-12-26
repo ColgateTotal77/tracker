@@ -3,6 +3,7 @@
     <string name="income">Income</string>
     <string name="add_income">Add income</string>
     <string name="expense">Expense</string>
+    <string name="expenses">Expenses</string>
     <string name="add_operation">Add operation</string>
     <string name="edit_income">Edit income</string>
     <string name="save_income">Save income</string>
@@ -107,6 +108,9 @@
     <string name="date_switcher_day">Day</string>
     <string name="date_switcher_week">Week</string>
     <string name="date_switcher_month">Month</string>
+    <string name="date_switcher_day_short">Day</string>
+    <string name="date_switcher_week_short">Week</string>
+    <string name="date_switcher_month_short">Month</string>
     <string name="sort_last_price_asc">Last Price (Low to High)</string>
     <string name="sort_last_price_desc">Last Price (High to Low)</string>
     <string name="sort_most_purchased">Most Purchased</string>

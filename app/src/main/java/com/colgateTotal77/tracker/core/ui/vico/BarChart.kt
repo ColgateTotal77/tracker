@@ -5,7 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.TimeRange
@@ -114,6 +118,14 @@ val ValuesKey = ExtraStore.Key<List<Long>>()
 val LabelsKey = ExtraStore.Key<List<String>>()
 val CeilingKey = ExtraStore.Key<Double>()
 
+private val BlockParentHorizontalScroll = object : NestedScrollConnection {
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource
+    ) = Offset(x = available.x, y = 0f)
+}
+
 @Composable
 fun BarChart(
     modelProducer: CartesianChartModelProducer,
@@ -132,6 +144,7 @@ fun BarChart(
                 1f to chartColors.fill.copy(alpha = 0.5f),
             )
         ),
+        strokeFill = Fill(chartColors.fill),
         thickness = 94.dp,
         shape = RoundedCornerShape(
             topStart = dimensions.cornerRadius,
@@ -147,6 +160,7 @@ fun BarChart(
                 1f to chartColors.fill.copy(alpha = 0.5f),
             )
         ),
+        strokeFill = Fill(chartColors.fill),
         thickness = 94.dp,
         shape = RoundedCornerShape(
             topStart = dimensions.cornerRadius,
@@ -231,7 +245,6 @@ fun BarChart(
                     else emptyList(),
                 ),
             modelProducer = modelProducer,
-            modifier = modifier,
             zoomState = rememberVicoZoomState(
                 zoomEnabled = false,
                 initialZoom = remember { Zoom.x(6.0) },
@@ -244,6 +257,7 @@ fun BarChart(
                 autoScroll = Scroll.Absolute.End,
                 autoScrollCondition = AutoScrollCondition.OnModelGrowth
             ),
+            modifier = modifier.nestedScroll(BlockParentHorizontalScroll),
         )
     }
 }

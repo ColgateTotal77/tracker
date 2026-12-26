@@ -3,6 +3,7 @@
     <string name="income">Дохід</string>
     <string name="add_income">Додати дохід</string>
     <string name="expense">Витрата</string>
+    <string name="expenses">Витрати</string>
     <string name="add_operation">Додати операцію</string>
     <string name="edit_income">Редагувати дохід</string>
     <string name="save_income">Зберегти дохід</string>
@@ -107,6 +108,9 @@
     <string name="date_switcher_day">День</string>
     <string name="date_switcher_week">Тиждень</string>
     <string name="date_switcher_month">Місяць</string>
+    <string name="date_switcher_day_short">День</string>
+    <string name="date_switcher_week_short">Тиж</string>
+    <string name="date_switcher_month_short">Міс</string>
     <string name="sort_last_price_asc">За останньою ціною (від меншої до більшої)</string>
     <string name="sort_last_price_desc">За останньою ціною (від більшої до меншої)</string>
     <string name="sort_most_purchased">Найчастіше куповані</string>

@@ -1,8 +1,14 @@
 package com.colgateTotal77.tracker.screens.analytics
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -18,9 +24,13 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.Card
@@ -82,24 +92,50 @@ fun SpendingBarChart(
         contentPadding = PaddingValues(dimensions.contentPadding),
         verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
     ) {
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                DateSwitchers.entries.forEachIndexed { index, value ->
-                    SegmentedButton(
-                        selected = selectedDateSwitcher.ordinal == index,
-                        onClick = { selectedDateSwitcher = DateSwitchers.entries[index] },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index,
-                            DateSwitchers.entries.size,
-                            RoundedCornerShape(dimensions.cornerRadius)
-                        ),
-                        colors = SegmentedButtonDefaults.colors(
-                            inactiveContainerColor = MaterialTheme.colorScheme.background,
-                        )
-                    ) {
-                        Text(stringResource(value.labelRes))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.expenses),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                SingleChoiceSegmentedButtonRow(
+                    space = 0.dp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(dimensions.cornerRadius))
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(2.dp)
+                ) {
+                    DateSwitchers.entries.forEach { value ->
+                        SegmentedButton(
+                            selected = selectedDateSwitcher == value,
+                            onClick = { selectedDateSwitcher = value },
+                            icon = {},
+                            shape = RoundedCornerShape(dimensions.cornerRadius),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                activeContentColor = MaterialTheme.colorScheme.primary,
+                                inactiveContainerColor = Color.Transparent,
+                                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            border = BorderStroke(0.dp, Color.Transparent),
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier
+                                .width(52.dp)
+                                .height(36.dp)
+                                .clip(RoundedCornerShape(dimensions.cornerRadius))
+                        ) {
+                            Text(
+                                stringResource(value.shortLabelRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
