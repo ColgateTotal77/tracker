@@ -20,6 +20,10 @@ class TrackerApplication : Application() {
             .build()
     }
 
+    val expenseDao by lazy { database.expenseDao() }
+    val incomeDao by lazy { database.incomeDao() }
+    val exchangeDao by lazy { database.exchangeDao() }
+
     val overviewPreferencesRepository by lazy { OverviewPreferences(dataStore) }
     val settingsPreferencesRepository by lazy { SettingsPreferences(dataStore) }
     val productClassifier by lazy { ProductClassifier(this) }

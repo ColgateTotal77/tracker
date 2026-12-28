@@ -23,12 +23,30 @@ interface ExpenseDao {
     suspend fun insert(expense: ExpenseEntity): Long //for notifying user that this expense already exists
 
     @Update(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun update(expense: ExpenseEntity)
+    suspend fun update(expense: ExpenseEntity): Int
 
-    @Query("UPDATE `expenses` SET amountMinor = amountMinor + :additionalAmountMinor, updatedAt = :updatedAt WHERE id = :id")
+    @Query(
+        """
+        SELECT * 
+        FROM expenses
+        WHERE source = 'NOTIFICATION'
+            AND fiscalId IS NULL
+            AND currency = :currency
+            AND amountMinor = :amountMinor
+            AND date BETWEEN :date - 5 * 60 * 1000 AND :date + 5 * 60 * 1000
+        LIMIT 1    
+    """
+    )
+    suspend fun getExistingIdFromNotifications(
+        date: Long,
+        amountMinor: Long,
+        currency: Currency
+    ): ExpenseEntity?
+
+    @Query("UPDATE expenses SET amountMinor = amountMinor + :additionalAmountMinor, updatedAt = :updatedAt WHERE id = :id")
     suspend fun bumpAmountMinorById(id: Int, additionalAmountMinor: Long, updatedAt: Long)
 
-    @Query("DELETE FROM `expenses` WHERE id = :id")
+    @Query("DELETE FROM expenses WHERE id = :id")
     suspend fun deleteById(id: Int)
 
     data class OverviewBalances(

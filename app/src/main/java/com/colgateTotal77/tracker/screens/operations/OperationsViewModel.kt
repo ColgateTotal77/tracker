@@ -215,23 +215,45 @@ class OperationsViewModel(
 
                 val marketId: Int? = getMarketIdFromMarketChoice(expense.market)
 
-                val expenseId = database.expenseDao().insert(
-                    ExpenseEntity(
-                        amountMinor = expense.amountMinor,
-                        currency = expense.currency,
-                        currencyChangeRate = exchangeRates.first().exchangeRatesMap[expense.currency]
-                            ?: 1.0,
-                        status = ExpenseStatus.DONE,
-                        source = expense.source,
-                        marketId = marketId,
-                        fiscalId = expense.fiscalId,
-                        note = expense.note,
-                        date = expense.date,
-                        rawFiscalPayload = expense.rawFiscalPayload,
-                        createdAt = now,
-                        updatedAt = now,
-                    )
+                val expenseToAdd = ExpenseEntity(
+                    amountMinor = expense.amountMinor,
+                    currency = expense.currency,
+                    currencyChangeRate = exchangeRates.first().exchangeRatesMap[expense.currency]
+                        ?: 1.0,
+                    status = ExpenseStatus.DONE,
+                    source = expense.source,
+                    marketId = marketId,
+                    fiscalId = expense.fiscalId,
+                    note = expense.note,
+                    date = expense.date,
+                    rawFiscalPayload = expense.rawFiscalPayload,
+                    createdAt = now,
+                    updatedAt = now,
                 )
+
+                val expenseDao = database.expenseDao()
+
+                var expenseId: Long?
+
+                if (expense.source == ExpenseSource.QR_CODE) {
+                    val existing = expenseDao
+                        .getExistingIdFromNotifications(
+                            expenseToAdd.date,
+                            expenseToAdd.amountMinor,
+                            expenseToAdd.currency
+                        )
+                    if (existing != null) {
+                        val updatedRows = expenseDao.update(
+                            expenseToAdd.copy(
+                                id = existing.id,
+                                createdAt = existing.createdAt,
+                            )
+                        )
+                        expenseId = if (updatedRows == 0) -1L
+                        else existing.id.toLong()
+                    } else expenseId = database.expenseDao().insert(expenseToAdd)
+                } else expenseId = database.expenseDao().insert(expenseToAdd)
+
                 if (expenseId == -1L) {
                     if (expense.fiscalId != null) {
                         val expense =
@@ -421,7 +443,6 @@ class OperationsViewModel(
                 IncomeEntity(
                     amountMinor = amountMinor,
                     currency = currency,
-                    note = "",
                     type = IncomeType.INCOME,
                     date = date,
                     createdAt = now,
@@ -461,7 +482,6 @@ class OperationsViewModel(
                     fromCurrency = fromCurrency,
                     toAmountMinor = toAmountMinor,
                     toCurrency = toCurrency,
-                    note = "",
                     date = date,
                     createdAt = now,
                     updatedAt = now,

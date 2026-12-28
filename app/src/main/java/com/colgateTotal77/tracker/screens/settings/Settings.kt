@@ -1,5 +1,6 @@
 package com.colgateTotal77.tracker.screens.settings
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,16 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.enums.Language
+import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.ThemeMode
+import android.provider.Settings as AndroidSettings
 
 @Composable
 fun Settings(
@@ -37,6 +41,7 @@ fun Settings(
 
     val dimensions = LocalDimensions.current
     val resources = LocalResources.current
+    val ctx = LocalContext.current
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
@@ -91,6 +96,16 @@ fun Settings(
                 enableResetButton = false
             )
         }
+
+        CustomButton(
+            onClick = {
+                ctx.startActivity(
+                    Intent(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            },
+            buttonText = "Notification access"
+        )
     }
 }
 

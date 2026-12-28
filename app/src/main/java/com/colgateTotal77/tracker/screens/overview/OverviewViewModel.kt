@@ -108,7 +108,6 @@ class OverviewViewModel(
                         IncomeEntity(
                             amountMinor = item.amountMinor,
                             currency = item.currency,
-                            note = "",
                             type = IncomeType.BALANCE_ADJUSTMENT,
                             date = now,
                             createdAt = now,

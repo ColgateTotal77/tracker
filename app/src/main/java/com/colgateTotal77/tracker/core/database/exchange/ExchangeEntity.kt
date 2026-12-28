@@ -15,7 +15,7 @@ data class ExchangeEntity(
     val fromCurrency: Currency,
     val toAmountMinor: Long,
     val toCurrency: Currency,
-    val note: String?,
+    val note: String? = null,
     val date: Long,
     val createdAt: Long,
     val updatedAt: Long

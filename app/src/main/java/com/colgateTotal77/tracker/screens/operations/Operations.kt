@@ -527,7 +527,6 @@ fun Operations(
                             amountMinor = amountMinor,
                             currency = currency,
                             date = date,
-                            note = "",
                             updatedAt = System.currentTimeMillis(),
                         )
                     )

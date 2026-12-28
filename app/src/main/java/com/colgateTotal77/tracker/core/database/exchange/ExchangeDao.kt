@@ -9,10 +9,10 @@ import androidx.room.Update
 @Dao
 interface ExchangeDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(expense: ExchangeEntity): Long
+    suspend fun insert(exchange: ExchangeEntity): Long
 
     @Update(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun update(expense: ExchangeEntity)
+    suspend fun update(exchange: ExchangeEntity)
 
     @Query("DELETE FROM `exchanges` WHERE id = :id")
     suspend fun deleteById(id: Int)

@@ -30,12 +30,12 @@ data class ExpenseEntity(
     val amountMinor: Long,
     val currency: Currency,
     val currencyChangeRate: Double = 1.0,
-    val note: String?,
+    val note: String? = null,
     val status: ExpenseStatus,
     val source: ExpenseSource,
-    val rawFiscalPayload: String?,
-    val fiscalId: String?,
-    val marketId: Int?,
+    val rawFiscalPayload: String? = null,
+    val fiscalId: String? = null,
+    val marketId: Int? = null,
     val date: Long,
     val createdAt: Long,
     val updatedAt: Long
@@ -78,15 +78,14 @@ data class ExpenseDraft(
     val date: Long = System.currentTimeMillis(),
     val source: ExpenseSource,
     val market: MarketChoice = MarketChoice.None,
-    val note: String? = "",
+    val note: String? = null,
     val items: List<FiscalItem> = emptyList(),
     val fiscalId: String? = null,
     val rawFiscalPayload: String? = null,
 )
 
 fun FiscalCheck.toDraft(rawFiscalPayload: String? = null): ExpenseDraft = ExpenseDraft(
-    amountMinor = amountMinor
-        ?: items.sumOf { it.unitPriceMinor * it.quantity },
+    amountMinor = amountMinor,
     currency = Currency.UAH,
     date = date,
     source = ExpenseSource.QR_CODE,

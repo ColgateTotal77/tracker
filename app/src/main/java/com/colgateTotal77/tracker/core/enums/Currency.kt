@@ -8,9 +8,9 @@ enum class Currency(
     val symbol: String,
     val nameRes: Int,
 ) {
-    UAH("UAH", "\u20b4", R.string.currency_uah),
+    UAH("UAH", "₴", R.string.currency_uah),
     USD("USD", "$", R.string.currency_usd),
-    EUR("EUR", "\u20ac", R.string.currency_eur);
+    EUR("EUR", "€", R.string.currency_eur);
 
     fun dropdownText(context: Context) = "$code ($symbol) - ${context.getString(nameRes)}"
 

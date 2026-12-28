@@ -89,7 +89,7 @@ interface ProductDao {
     @Query("UPDATE products SET isArchived = 0 WHERE id = :id")
     suspend fun restoreById(id: Int)
 
-    @Query("DELETE FROM `expenses` WHERE id = :id")
+    @Query("DELETE FROM expenses WHERE id = :id")
     suspend fun deleteById(id: Int)
 
     @Query("UPDATE products SET displayName = :displayName WHERE id = :id")

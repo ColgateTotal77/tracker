@@ -14,8 +14,8 @@ data class IncomeEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val amountMinor: Long,
     val currency: Currency,
-    val note: String?,
-    val type: IncomeType,
+    val note: String? = null,
+    val type: IncomeType = IncomeType.INCOME,
     val date: Long,
     val createdAt: Long,
     val updatedAt: Long
