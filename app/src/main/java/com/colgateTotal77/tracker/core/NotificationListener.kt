@@ -12,11 +12,11 @@ import com.colgateTotal77.tracker.core.database.income.IncomeEntity
 import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.ExpenseSource
 import com.colgateTotal77.tracker.core.enums.ExpenseStatus
-import com.colgateTotal77.tracker.core.enums.OperationType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -32,12 +32,7 @@ class NotificationListener : NotificationListenerService() {
         if (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         saveToFile(sbn)
         when (sbn.packageName) {
-            "com.ftband.mono" -> scope.launch {
-                parseMonobank(
-                    sbn.notification.extras,
-                    sbn.notification.`when`
-                )
-            }
+            "com.ftband.mono" -> scope.launch { parseMonobank(sbn.notification) }
         }
     }
 
@@ -75,89 +70,39 @@ class NotificationListener : NotificationListenerService() {
         else -> value.toString()
     }
 
-    private fun extractBetween(str: String, start: String, end: String): String? {
-        val startIdx = str.indexOf(start)
-        if (startIdx == -1) return null
-        val valueStart = startIdx + start.length
-        val endIdx = str.indexOf(end, startIndex = valueStart)
-        if (endIdx == -1) return null
-        return str.substring(valueStart, endIdx).trim()
-    }
+    private val currencySymbols = Currency.entries.joinToString("") { it.symbol }
+    private val amountRegex = Regex("""(\d[\d\s\u00A0\u202F]*(?:\.\d+)?)\s*([$currencySymbols])""")
 
-    private data class ParsedValues(
-        val type: OperationType,
-        val amount: Double,
-        val rate: Double,
-        val fromCurrency: Currency,
-        val toCurrency: Currency? = null,
-    )
+    private fun parseMoney(s: String): List<Pair<Double, Currency>> =
+        amountRegex.findAll(s).map { m ->
+            val number = m.groupValues[1].filter { it.isDigit() || it == '.' }.toDouble()
+            number to Currency.entries.first { it.symbol == m.groupValues[2] }
+        }.toList()
 
-    private fun extractExchange(
-        title: String,
-        text: String,
-        to: Currency
-    ): ParsedValues? {
-        val amount = extractBetween(title, "👉💳", to.symbol) ?: return null
-        val rate = extractBetween(title, "Курс", to.symbol) ?: return null
+    private suspend fun parseMonobank(n: Notification) {
+        val title = n.extras.getCharSequence(Notification.EXTRA_TITLE).toString()
+        val text = n.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        val date = n.`when`
+        val now = System.currentTimeMillis()
 
+        val money = parseMoney(title)
+
+        val (amount, currency) = money.firstOrNull() ?: return
+        val rate = money.getOrNull(1)?.first
         val fromCurrency: Currency = when {
             text.contains("доларов", ignoreCase = true) -> Currency.USD
             text.contains("євров", ignoreCase = true) -> Currency.EUR
             else -> Currency.UAH
         }
 
-        return ParsedValues(
-            type = OperationType.EXCHANGE,
-            amount = amount.toDouble(),
-            rate = rate.toDouble(),
-            fromCurrency = fromCurrency,
-            toCurrency = to
-        )
-    }
-
-    private suspend fun parseMonobank(extras: Bundle, date: Long) {
-        var parsedValues: ParsedValues? = null
-        val title = extras.getCharSequence(Notification.EXTRA_TITLE).toString()
-        val text = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
-
-        for (currency in Currency.entries) {
-            parsedValues = extractExchange(title, text, currency)
-            if (parsedValues != null) break
-        }
-        if (parsedValues == null) {
-            for (currency in Currency.entries) {
-                val expenseAmount = extractBetween(title, "👈💳", currency.symbol)
-                if (expenseAmount != null) parsedValues = ParsedValues(
-                    type = OperationType.EXPENSE,
-                    amount = expenseAmount.toDouble(),
-                    rate = 1.0,
-                    fromCurrency = currency,
-                )
-            }
-        }
-        if (parsedValues == null) {
-            for (currency in Currency.entries) {
-                val incomeAmount = extractBetween(title, "👉💳", currency.symbol)
-                if (incomeAmount != null) parsedValues = ParsedValues(
-                    type = OperationType.INCOME,
-                    amount = incomeAmount.toDouble(),
-                    rate = 1.0,
-                    fromCurrency = currency,
-                )
-            }
-        }
-
-        if (parsedValues == null) return
-
-        val now = System.currentTimeMillis()
-
-        when (parsedValues.type) {
-            OperationType.EXPENSE -> {
+        when (n.channelId) {
+            "charge_off" -> {
                 app.expenseDao.insert(
                     ExpenseEntity(
-                        amountMinor = (parsedValues.amount * 100).roundToLong(),
-                        currency = parsedValues.fromCurrency,
-                        currencyChangeRate = parsedValues.rate,
+                        amountMinor = (amount * 100).roundToLong(),
+                        currency = currency,
+                        currencyChangeRate = app.overviewPreferencesRepository.exchangeRateFlow.first().exchangeRatesMap[currency]
+                            ?: 1.0,
                         status = ExpenseStatus.DRAFT,
                         source = ExpenseSource.NOTIFICATION,
                         date = date,
@@ -167,11 +112,11 @@ class NotificationListener : NotificationListenerService() {
                 )
             }
 
-            OperationType.INCOME -> {
+            "refill" -> {
                 app.incomeDao.insert(
                     IncomeEntity(
-                        amountMinor = (parsedValues.amount * 100).roundToLong(),
-                        currency = parsedValues.fromCurrency,
+                        amountMinor = (amount * 100).roundToLong(),
+                        currency = currency,
                         date = date,
                         createdAt = now,
                         updatedAt = now
@@ -179,13 +124,17 @@ class NotificationListener : NotificationListenerService() {
                 )
             }
 
-            OperationType.EXCHANGE -> {
+            "transfer_in" -> {
+                if (rate == null) return
+
+                val fromAmount = if (currency == Currency.UAH) amount / rate else amount * rate
+
                 app.exchangeDao.insert(
                     ExchangeEntity(
-                        fromAmountMinor = (parsedValues.amount / parsedValues.rate * 100).roundToLong(),
-                        fromCurrency = parsedValues.fromCurrency,
-                        toAmountMinor = (parsedValues.amount * 100).roundToLong(),
-                        toCurrency = parsedValues.toCurrency!!,
+                        fromAmountMinor = (fromAmount * 100).roundToLong(),
+                        fromCurrency = fromCurrency,
+                        toAmountMinor = (amount * 100).roundToLong(),
+                        toCurrency = currency,
                         date = date,
                         createdAt = now,
                         updatedAt = now,

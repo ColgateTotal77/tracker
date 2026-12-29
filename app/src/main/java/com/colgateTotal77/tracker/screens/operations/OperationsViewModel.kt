@@ -392,7 +392,7 @@ class OperationsViewModel(
                     }
                 }
 
-                val totalMinor = expenseProduct.unitPriceMinor * (expenseProduct.quantity / 1000)
+                val totalMinor = expenseProduct.unitPriceMinor * expenseProduct.quantity / 1000
 
                 database.expenseProductDao().insert(
                     ExpenseProductEntity(
