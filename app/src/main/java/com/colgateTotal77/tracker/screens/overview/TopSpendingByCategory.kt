@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,6 +14,7 @@ import com.colgateTotal77.tracker.core.database.product.ProductDao.CategoryFromQ
 import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.Card
+import com.colgateTotal77.tracker.core.ui.MediumText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -28,12 +27,11 @@ fun TopSpendingByCategory(
     val dimensions = LocalDimensions.current
 
     Card {
-        Text(
-            text = stringResource(R.string.top_categories),
+        MediumText(
+            stringResource(R.string.top_categories),
             modifier = Modifier
                 .padding(horizontal = dimensions.contentPadding)
                 .padding(top = dimensions.contentPadding),
-            style = MaterialTheme.typography.titleMedium,
         )
 
         topCategoryBySpending.forEach {
@@ -44,15 +42,11 @@ fun TopSpendingByCategory(
                     .padding(dimensions.contentPadding),
                 horizontalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
             ) {
-                Text(
-                    text = stringResource(it.category.labelRes),
+                MediumText(
+                    stringResource(it.category.labelRes),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(
-                    text = formatMoney(it.spentMinor),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                MediumText(formatMoney(it.spentMinor))
             }
         }
     }

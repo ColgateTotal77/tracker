@@ -93,8 +93,6 @@ val monthShortFormatter: DateTimeFormatter = DateTimeFormatterBuilder()
             .associate { (i, name) -> i + 1L to name })
     .toFormatter()
 
-val monthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy")
-
 val yearSmallFormatter = DateTimeFormatter.ofPattern("yy")
 
 val dateNumberFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -112,6 +110,10 @@ fun LocalDate.weekFormatter(): String {
     if (this.year != today.year) label += " ${this.format(yearSmallFormatter)}"
 
     return label
+}
+
+fun LocalDate.monthYearFormatter(): String {
+    return "${this.format(monthShortFormatter)}" + " ${this.format(DateTimeFormatter.ofPattern("yyyy"))}"
 }
 
 fun LocalDate.yearLabel(): String? {

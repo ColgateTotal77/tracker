@@ -22,7 +22,6 @@ import androidx.compose.material.icons.sharp.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +38,10 @@ import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.OverviewBalances
 import com.colgateTotal77.tracker.core.enums.monthFormatter
 import com.colgateTotal77.tracker.core.formatMoney
+import com.colgateTotal77.tracker.core.ui.AdditionalText
 import com.colgateTotal77.tracker.core.ui.Card
+import com.colgateTotal77.tracker.core.ui.LargeText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import java.time.LocalDate
@@ -94,20 +96,15 @@ fun Progress(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(
-                        text = stringResource(
+                    AdditionalText(
+                        stringResource(
                             R.string.budget_month_remaining,
                             today.format(monthFormatter)
                                 .replaceFirstChar { it.titlecase(locale) },
                         ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    Text(
-                        text = formatMoney(remaining),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    LargeText(formatMoney(remaining))
                 }
 
                 Icon(
@@ -128,15 +125,13 @@ fun Progress(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
 
-            Text(
-                text =
-                    if (remaining >= 0) stringResource(
-                        R.string.budget_left,
-                        formatMoney(remaining / daysLeft),
-                        daysLeft,
-                    )
-                    else stringResource(R.string.budget_exceeded, formatMoney(-remaining)),
-                style = MaterialTheme.typography.bodyMedium,
+            AdditionalText(
+                if (remaining >= 0) stringResource(
+                    R.string.budget_left,
+                    formatMoney(remaining / daysLeft),
+                    daysLeft,
+                )
+                else stringResource(R.string.budget_exceeded, formatMoney(-remaining)),
                 color = if (remaining < 0) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.primary,
             )
@@ -166,9 +161,10 @@ fun Progress(
                             .background(LocalChartColors.current.fill, CircleShape)
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text(
+                    SmallGrayText(
                         today.format(monthFormatter)
-                            .replaceFirstChar { it.titlecase(locale) })
+                            .replaceFirstChar { it.titlecase(locale) },
+                    )
 
                     Spacer(Modifier.width(dimensions.spacingMedium))
 
@@ -178,16 +174,17 @@ fun Progress(
                             .background(LocalChartColors.current.gray, CircleShape)
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text(
+                    SmallGrayText(
                         today.minusMonths(1).format(monthFormatter)
-                            .replaceFirstChar { it.titlecase(locale) })
+                            .replaceFirstChar { it.titlecase(locale) },
+                    )
                 }
 
-                Text(
+                SmallGrayText(
                     stringResource(
                         R.string.budget_forecast,
                         spent * lengthOfMonth / daysPassed / 100
-                    )
+                    ),
                 )
             }
         }

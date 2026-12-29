@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.outerShadow
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.analytics.Analytics
@@ -129,7 +129,7 @@ fun NavBar() {
                     onClick = { changeTab(index) },
                     icon = { Icon(icons[index], contentDescription = stringResource(item)) },
                     label = {
-                        Text(stringResource(item), style = MaterialTheme.typography.labelMedium)
+                        SmallGrayText(stringResource(item), color = LocalContentColor.current)
                     },
                 )
             }

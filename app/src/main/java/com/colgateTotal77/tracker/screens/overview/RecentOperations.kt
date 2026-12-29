@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -17,6 +15,7 @@ import com.colgateTotal77.tracker.core.database.operation.OperationForOverview
 import com.colgateTotal77.tracker.core.enums.OperationId
 import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
+import com.colgateTotal77.tracker.core.ui.MediumText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -34,10 +33,9 @@ fun RecentOperations(
                 .padding(top = dimensions.spacingSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.recent_operations),
+            MediumText(
+                stringResource(R.string.recent_operations),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
             )
 
             CustomIconButton(onClick = onQrCode) {

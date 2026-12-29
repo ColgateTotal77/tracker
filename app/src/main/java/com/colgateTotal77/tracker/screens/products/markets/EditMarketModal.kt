@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CustomButton
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -35,10 +35,9 @@ fun EditMarketModal(
             modifier = Modifier.padding(dimensions.screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
         ) {
-            Text(
-                text = market.name.orEmpty()
+            LargeText(
+                market.name.orEmpty()
                     .ifBlank { stringResource(R.string.unnamed_market, market.id) },
-                style = MaterialTheme.typography.titleLarge,
             )
 
             OutlinedTextField(

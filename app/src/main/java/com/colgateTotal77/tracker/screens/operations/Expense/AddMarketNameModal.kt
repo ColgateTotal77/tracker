@@ -1,14 +1,12 @@
 package com.colgateTotal77.tracker.screens.operations.Expense
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,8 +18,11 @@ import androidx.compose.ui.window.Dialog
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.market.MarketChoice
 import com.colgateTotal77.tracker.core.database.market.MarketEntity
+import com.colgateTotal77.tracker.core.ui.AdditionalText
+import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DropdownInput
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -52,18 +53,15 @@ fun AddMarketNameModal(
     Dialog(
         onDismissRequest = onDismiss,
     ) {
-        Column(
-            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        Card(
+            contentPadding = PaddingValues(dimensions.contentPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
         ) {
-            Text(
-                stringResource(R.string.add_market_name),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            LargeText(stringResource(R.string.add_market_name))
 
-            Text(
+            AdditionalText(
                 stringResource(R.string.add_market_name_description),
-                style = MaterialTheme.typography.bodyMedium,
+                color = LocalContentColor.current,
             )
 
             DropdownInput(

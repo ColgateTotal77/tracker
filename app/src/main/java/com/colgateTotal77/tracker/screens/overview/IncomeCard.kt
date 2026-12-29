@@ -10,16 +10,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import com.colgateTotal77.tracker.core.database.income.IncomeEntity
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.formatTimestamp
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -46,20 +46,16 @@ fun IncomeCard(
             )
         }
 
-        Text(
+        SmallGrayText(
+            formatTimestamp(income.date),
             modifier = Modifier
                 .weight(1f)
                 .align(Alignment.Bottom),
-            text = formatTimestamp(income.date),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Text(
-            text = "+${formatMoney(income.amountMinor)} ${income.currency.name}",
+        MediumText(
+            "+${formatMoney(income.amountMinor)} ${income.currency.name}",
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
         )
     }
 }

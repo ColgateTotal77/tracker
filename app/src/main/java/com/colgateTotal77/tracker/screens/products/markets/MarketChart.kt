@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.enums.DateSwitchers
 import com.colgateTotal77.tracker.core.enums.TimeRange
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.vico.BarChart
 import com.colgateTotal77.tracker.core.ui.vico.CeilingKey
@@ -82,11 +84,9 @@ fun MarketBarChart(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = stringResource(R.string.expenses),
-                style = MaterialTheme.typography.titleMedium,
+            MediumText(
+                stringResource(R.string.expenses),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
             )
 
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -116,10 +116,9 @@ fun MarketBarChart(
                                 .height(36.dp)
                                 .clip(RoundedCornerShape(dimensions.cornerRadius))
                         ) {
-                            Text(
+                            SmallGrayText(
                                 stringResource(value.shortLabelRes),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
+                                color = LocalContentColor.current,
                             )
                         }
                     }

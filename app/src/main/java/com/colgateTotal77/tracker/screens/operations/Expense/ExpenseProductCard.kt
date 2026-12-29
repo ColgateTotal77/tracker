@@ -12,20 +12,19 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.expense_product.ExpenseProductWithProduct
 import com.colgateTotal77.tracker.core.database.product.quantityUnit
 import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.CustomIconButton
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -56,27 +55,12 @@ fun ExpenseProductCard(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
         ) {
-            Text(
-                text = item.product.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            MediumText(item.product.displayName)
 
-            Text(
-                text = if (item.expenseProduct.isManuallyCreated) "$baseQuantityText • Created manually" else baseQuantityText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SmallGrayText(baseQuantityText)
         }
 
-        Text(
-            text = formatMoney(item.expenseProduct.totalMinor),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
-        )
+        MediumText(formatMoney(item.expenseProduct.totalMinor))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(dimensions.spacingSmall),

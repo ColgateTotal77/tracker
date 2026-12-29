@@ -54,7 +54,7 @@ fun buildChartData(dailySums: List<DailySum>, dateSwitchers: DateSwitchers): Cha
         return when (dateSwitchers) {
             DateSwitchers.Day -> date.format(shortDateFormatter)
             DateSwitchers.Week -> date.weekFormatter()
-            DateSwitchers.Month -> date.format(monthYearFormatter)
+            DateSwitchers.Month -> date.monthYearFormatter()
         }
     }
 

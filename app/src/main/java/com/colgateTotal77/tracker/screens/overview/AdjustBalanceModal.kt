@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CustomButton
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -61,10 +61,7 @@ fun AdjustBalanceModal(
             modifier = Modifier.padding(dimensions.screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
         ) {
-            Text(
-                stringResource(R.string.change_balance),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            LargeText(stringResource(R.string.change_balance))
 
             OutlinedTextField(
                 value = uahBalanceInput,

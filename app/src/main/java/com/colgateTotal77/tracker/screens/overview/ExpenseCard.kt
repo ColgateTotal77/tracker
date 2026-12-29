@@ -11,19 +11,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.expense.ExpenseWithMarket
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.formatTimestamp
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -55,39 +54,21 @@ fun ExpenseCard(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
         ) {
-            Text(
-                text = expenseItem.market?.name.orEmpty()
+            MediumText(
+                expenseItem.market?.name.orEmpty()
                     .ifBlank { stringResource(R.string.receipt) },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
             )
 
             Row {
-                Text(
-                    text = formatTimestamp(expense.date),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                SmallGrayText(formatTimestamp(expense.date))
 
-                Text(
-                    text = stringResource(expense.source.labelRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                SmallGrayText(stringResource(expense.source.labelRes))
             }
         }
 
-        Text(
-            text = "-${formatMoney(expense.amountMinor)} ${expense.currency.name}",
+        MediumText(
+            "-${formatMoney(expense.amountMinor)} ${expense.currency.name}",
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
         )
     }
 }

@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -152,10 +152,10 @@ private fun ToastContent(message: AppToast.Message) {
                     .widthIn(max = (LocalConfiguration.current.screenWidthDp * 0.8f).dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             ) {
-                Text(
-                    text = message.resource?.let { stringResource(it) } ?: message.text.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
+                AdditionalText(
+                    message.resource?.let { stringResource(it) } ?: message.text.orEmpty(),
                     modifier = Modifier.padding(dimensions.contentPadding),
+                    color = LocalContentColor.current,
                 )
             }
         }

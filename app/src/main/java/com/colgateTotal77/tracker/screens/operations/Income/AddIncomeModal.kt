@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.Dropdown
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import java.time.LocalDate
 
@@ -56,7 +56,7 @@ fun AddIncomeModal(
             modifier = Modifier.padding(dimensions.screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
         ) {
-            Text(stringResource(R.string.add_income), style = MaterialTheme.typography.titleLarge)
+            LargeText(stringResource(R.string.add_income))
 
             OutlinedTextField(
                 value = amountInput,

@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,6 +29,7 @@ import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.ThemeMode
 import android.provider.Settings as AndroidSettings
+import com.colgateTotal77.tracker.core.ui.LargeText
 
 @Composable
 fun Settings(
@@ -63,7 +63,7 @@ fun Settings(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.titleLarge)
+            LargeText(stringResource(R.string.tab_settings))
         }
 
         settings?.let { settings ->

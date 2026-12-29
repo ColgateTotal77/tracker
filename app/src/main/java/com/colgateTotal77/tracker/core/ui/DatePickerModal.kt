@@ -13,7 +13,6 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -65,22 +64,10 @@ fun DatePickerModal(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column {
-                            Text(
-                                text = stringResource(R.string.select_dates),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                selectedDate.dayMonth(),
-                                style = MaterialTheme.typography.titleLarge,
-                                maxLines = 1
-                            )
+                            SmallGrayText(stringResource(R.string.select_dates))
+                            LargeText(selectedDate.dayMonth())
                             selectedDate.yearLabel()?.let {
-                                Text(
-                                    it,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                SmallGrayText(it)
                             }
                         }
 

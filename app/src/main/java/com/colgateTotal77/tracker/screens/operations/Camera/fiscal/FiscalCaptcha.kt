@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +37,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.colgateTotal77.tracker.R
+import com.colgateTotal77.tracker.core.ui.AdditionalText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +130,7 @@ fun FiscalCaptcha(gate: CaptchaGate, modifier: Modifier = Modifier) {
             Modifier.padding(dimensions.contentPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(stringResource(R.string.captcha_hint), style = MaterialTheme.typography.bodyMedium)
+            AdditionalText(stringResource(R.string.captcha_hint), color = LocalContentColor.current)
             Box(
                 Modifier
                     .padding(top = dimensions.spacingSmall)

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +38,8 @@ import com.colgateTotal77.tracker.core.enums.Category
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomTextButton
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import kotlin.math.roundToInt
@@ -161,27 +162,21 @@ fun CategoryDonutChart(
                         )
                 )
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(it.category.labelRes), Modifier.weight(1f), maxLines = 1)
+                MediumText(
+                    stringResource(it.category.labelRes),
+                    Modifier.weight(1f),
+                )
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(formatMoney(it.spentMinor))
+                    MediumText(formatMoney(it.spentMinor))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${percent}%",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        SmallGrayText("${percent}%")
                         if (deltaPercent != 0) {
-                            Text(
-                                " · ",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
+                            SmallGrayText(" · ")
+                            SmallGrayText(
                                 when {
                                     deltaPercent > 0 -> "▲${deltaPercent}%"
                                     else -> "▼${-deltaPercent}%"
                                 },
-                                style = MaterialTheme.typography.bodySmall,
                                 color = if (deltaPercent > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                             )
                         }

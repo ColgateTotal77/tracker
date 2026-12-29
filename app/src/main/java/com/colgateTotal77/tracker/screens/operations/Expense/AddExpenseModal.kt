@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.Dropdown
 import com.colgateTotal77.tracker.core.ui.DropdownInput
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.operations.Camera.Camera
 import java.time.LocalDate
@@ -94,10 +94,7 @@ fun AddExpenseModal(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    stringResource(R.string.add_expense),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+                LargeText(stringResource(R.string.add_expense))
                 CustomIconButton(onClick = { isCameraOpen = true }) {
                     Icon(
                         Icons.Default.QrCode2,

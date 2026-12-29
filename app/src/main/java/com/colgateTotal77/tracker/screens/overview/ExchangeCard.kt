@@ -11,16 +11,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CurrencyExchange
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import com.colgateTotal77.tracker.core.database.exchange.ExchangeEntity
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.formatTimestamp
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 
 @Composable
@@ -51,22 +51,16 @@ fun ExchangeCard(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
         ) {
-            Text(
-                text = "${formatMoney(exchange.fromAmountMinor)} ${exchange.fromCurrency.name} -> ${
+            MediumText(
+                "${formatMoney(exchange.fromAmountMinor)} ${exchange.fromCurrency.name} -> ${
                     formatMoney(
                         exchange.toAmountMinor
                     )
                 } ${exchange.toCurrency.name}",
                 color = MaterialTheme.colorScheme.tertiary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
             )
 
-            Text(
-                text = formatTimestamp(exchange.date),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SmallGrayText(formatTimestamp(exchange.date))
         }
     }
 }

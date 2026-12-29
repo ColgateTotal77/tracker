@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +20,8 @@ import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.DatePickerModal
 import com.colgateTotal77.tracker.core.ui.DateTimeInputField
 import com.colgateTotal77.tracker.core.ui.InputWithDropdown
+import com.colgateTotal77.tracker.core.ui.LargeText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.screens.overview.ExchangeRatesPreferences
 import java.math.BigDecimal
@@ -95,7 +95,7 @@ fun AddExchangeModal(
             modifier = Modifier.padding(dimensions.screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
         ) {
-            Text(stringResource(R.string.add_exchange), style = MaterialTheme.typography.titleLarge)
+            LargeText(stringResource(R.string.add_exchange))
 
             InputWithDropdown(
                 value = displayedFromAmount ?: "",
@@ -138,15 +138,13 @@ fun AddExchangeModal(
             )
 
             if (effectiveRate != null) {
-                Text(
+                SmallGrayText(
                     stringResource(
                         R.string.exchange_rate,
                         fromCurrency.code,
                         effectiveRate,
                         toCurrency.code
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 

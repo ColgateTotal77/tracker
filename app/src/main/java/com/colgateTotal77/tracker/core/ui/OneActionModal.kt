@@ -2,10 +2,9 @@ package com.colgateTotal77.tracker.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,19 +23,13 @@ fun OneActionModal(
     val dimensions = LocalDimensions.current
 
     Dialog(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier.padding(dimensions.screenHorizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)
+        Card(
+            contentPadding = PaddingValues(dimensions.contentPadding),
+            verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
         ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            LargeText(title)
 
-            Text(
-                mainText,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            AdditionalText(mainText, color = LocalContentColor.current)
             Column(verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)) {
                 CustomButton(
                     onClick = onDismiss,

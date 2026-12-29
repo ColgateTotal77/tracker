@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,9 +80,9 @@ private fun InputField(
         label = { Text(inputLabel) },
         singleLine = true,
         supportingText = {
-            if (!isValid) Text(
+            if (!isValid) SmallGrayText(
                 stringResource(R.string.field_required),
-                style = MaterialTheme.typography.bodySmall
+                color = LocalContentColor.current,
             )
         },
         keyboardActions = KeyboardActions(onDone = {

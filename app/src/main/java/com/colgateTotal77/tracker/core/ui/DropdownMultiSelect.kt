@@ -200,10 +200,7 @@ fun <T, K> DropdownMultiSelect(
                                     )
                                 },
                             )
-                            Text(
-                                text = itemText(item),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
+                            MediumText(itemText(item))
                         }
                     }
                 }

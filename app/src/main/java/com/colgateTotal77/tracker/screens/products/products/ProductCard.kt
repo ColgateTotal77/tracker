@@ -15,7 +15,6 @@ import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -23,8 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.product.ProductDao.PricePoint
@@ -32,9 +29,12 @@ import com.colgateTotal77.tracker.core.database.product.ProductFromQuery
 import com.colgateTotal77.tracker.core.database.product.quantityUnit
 import com.colgateTotal77.tracker.core.enums.formatProductMeasure
 import com.colgateTotal77.tracker.core.formatMoney
+import com.colgateTotal77.tracker.core.ui.AdditionalText
 import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomButton
 import com.colgateTotal77.tracker.core.ui.IconAnchorBox
+import com.colgateTotal77.tracker.core.ui.MediumText
+import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -78,20 +78,12 @@ fun ProductCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
-                Text(
-                    text = product.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = formatProductMeasure(
+                MediumText(product.displayName)
+                SmallGrayText(
+                    formatProductMeasure(
                         product.quantityUnit(),
                         productFromQuery.purchaseCount
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -99,17 +91,8 @@ fun ProductCard(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
-                Text(
-                    text = formatMoney(product.lastPrice),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = formatMoney(productFromQuery.spentMinor),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                MediumText(formatMoney(product.lastPrice))
+                SmallGrayText(formatMoney(productFromQuery.spentMinor))
             }
         }
 
@@ -117,7 +100,11 @@ fun ProductCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(dimensions.contentPadding),
+                    .padding(
+                        start = dimensions.contentPadding,
+                        end = dimensions.contentPadding,
+                        bottom = dimensions.contentPadding,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingSmall)
             ) {
                 HorizontalDivider(
@@ -125,11 +112,7 @@ fun ProductCard(
                 )
 
                 if (pricePoints.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.price_history),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    AdditionalText(stringResource(R.string.price_history))
 
                     ProductChart(pricePoints, product.quantityUnit())
                 }

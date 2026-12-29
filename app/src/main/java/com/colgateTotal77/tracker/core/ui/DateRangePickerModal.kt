@@ -13,7 +13,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -70,22 +69,10 @@ fun DateRangePickerModal(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column {
-                            Text(
-                                text = stringResource(R.string.select_dates),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                pickedRange.label(),
-                                style = MaterialTheme.typography.titleLarge,
-                                maxLines = 1
-                            )
+                            SmallGrayText(stringResource(R.string.select_dates))
+                            LargeText(pickedRange.label())
                             pickedRange.yearLabel()?.let {
-                                Text(
-                                    it,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                SmallGrayText(it)
                             }
                         }
 
