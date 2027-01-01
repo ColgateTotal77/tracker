@@ -51,7 +51,7 @@ fun Analytics(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = dimensions.screenHorizontalPadding)
                 .padding(
-                    top = dimensions.searchBarHeightAndPadding,
+                    top = OutlinedTextFieldDefaults.MinHeight + dimensions.spacingMedium + dimensions.spacingSmall / 2,
                     bottom = dimensions.navigationBarHeightAndPadding
                 ),
             verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),

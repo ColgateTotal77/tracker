@@ -7,12 +7,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowLeft
@@ -26,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -132,89 +130,74 @@ fun DateRangeSelector(
 }
 
 @Composable
-fun Toolbar(
+fun RowScope.Toolbar(
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier = Modifier,
     timeRange: TimeRange? = null,
     onTimeRangeChange: ((TimeRange) -> Unit)? = null,
     sortMenu: (@Composable () -> Unit)? = null,
     onFilterClick: (() -> Unit)? = null,
 ) {
-    val dimensions = LocalDimensions.current
     var isSearchOpen by remember { mutableStateOf(onTimeRangeChange == null && timeRange == null) }
 
-    Row(
-        modifier = modifier
-            .outerShadow(RoundedCornerShape(dimensions.cornerRadius))
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
-                RoundedCornerShape(dimensions.cornerRadius)
-            )
-            .height(OutlinedTextFieldDefaults.MinHeight),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onTimeRangeChange == null && timeRange == null) {
-            SearchBar(
-                searchQuery,
-                onSearchChange,
-                placeholder,
-                Modifier.weight(1f),
-            )
-        } else {
-            val offset = with(LocalDensity.current) { 16.dp.roundToPx() }
-            AnimatedContent(
-                targetState = isSearchOpen,
-                modifier = Modifier.weight(1f),
-                transitionSpec = {
-                    val dir = if (targetState) -1 else 1
-                    (fadeIn(tween(200, delayMillis = 150)) + slideInHorizontally(
-                        tween(
-                            200,
-                            delayMillis = 150
-                        )
-                    ) { dir * offset }) togetherWith
-                            (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -dir * offset })
-                },
-                label = "search",
-            ) { open ->
-                if (open) {
-                    SearchBar(
-                        searchQuery,
-                        onSearchChange,
-                        placeholder,
-                        Modifier.fillMaxWidth(),
-                        onClose = { isSearchOpen = false },
+    if (onTimeRangeChange == null && timeRange == null) {
+        SearchBar(
+            searchQuery,
+            onSearchChange,
+            placeholder,
+            Modifier.weight(1f),
+        )
+    } else {
+        val offset = with(LocalDensity.current) { 16.dp.roundToPx() }
+        AnimatedContent(
+            targetState = isSearchOpen,
+            modifier = Modifier.weight(1f),
+            transitionSpec = {
+                val dir = if (targetState) -1 else 1
+                (fadeIn(tween(200, delayMillis = 150)) + slideInHorizontally(
+                    tween(
+                        200,
+                        delayMillis = 150
                     )
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CustomIconButton(onClick = { isSearchOpen = true }) {
-                            Icon(
-                                Icons.Default.Search,
-                                contentDescription = stringResource(R.string.search_accessibility)
-                            )
-                        }
-                        DateRangeSelector(timeRange!!, onTimeRangeChange!!, Modifier.weight(1f))
+                ) { dir * offset }) togetherWith
+                        (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -dir * offset })
+            },
+            label = "search",
+        ) { open ->
+            if (open) {
+                SearchBar(
+                    searchQuery,
+                    onSearchChange,
+                    placeholder,
+                    Modifier.fillMaxWidth(),
+                    onClose = { isSearchOpen = false },
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CustomIconButton(onClick = { isSearchOpen = true }) {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = stringResource(R.string.search_accessibility)
+                        )
                     }
+                    DateRangeSelector(timeRange!!, onTimeRangeChange!!, Modifier.weight(1f))
                 }
             }
         }
+    }
 
-        if (sortMenu != null) {
-            VerticalDivider(modifier = Modifier.height(dimensions.verticalDividerHeight))
-            sortMenu()
-        }
+    if (sortMenu != null) {
+        sortMenu()
+    }
 
-        if (onFilterClick != null) {
-            VerticalDivider(modifier = Modifier.height(dimensions.verticalDividerHeight))
-            CustomIconButton(onClick = { onFilterClick() }) {
-                Icon(
-                    imageVector = Icons.Default.FilterAlt,
-                    contentDescription = stringResource(R.string.filter),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+    if (onFilterClick != null) {
+        CustomIconButton(onClick = { onFilterClick() }) {
+            Icon(
+                imageVector = Icons.Default.FilterAlt,
+                contentDescription = stringResource(R.string.filter),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

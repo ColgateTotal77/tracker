@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.filterDecimal
+import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CustomButton
@@ -30,7 +31,7 @@ fun ProgressBarModal(
     onProgressBarPreferences: (settings: ProgressBarPreferences) -> Unit,
 ) {
     var dropdownTouched by remember { mutableStateOf(false) }
-    var amountInput by remember { mutableStateOf(if (settings.target > 0) (settings.target / 100).toString() else "") }
+    var amountInput by remember { mutableStateOf(if (settings.target > 0) formatMoney(settings.target) else "") }
 
     val dimensions = LocalDimensions.current
 

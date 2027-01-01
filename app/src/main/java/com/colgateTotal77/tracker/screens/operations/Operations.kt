@@ -1,9 +1,11 @@
 package com.colgateTotal77.tracker.screens.operations
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
@@ -22,6 +25,8 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +61,7 @@ import com.colgateTotal77.tracker.core.enums.TimeRange
 import com.colgateTotal77.tracker.core.ui.EmptyState
 import com.colgateTotal77.tracker.core.ui.OneActionModal
 import com.colgateTotal77.tracker.core.ui.Toolbar
+import com.colgateTotal77.tracker.core.ui.outerShadow
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import com.colgateTotal77.tracker.core.ui.theme.addPadding
 import com.colgateTotal77.tracker.screens.operations.Exchange.AddExchangeModal
@@ -224,7 +230,7 @@ fun Operations(
                     secondaryText = stringResource(if (isQueryActive) R.string.try_changing_search_or_filters else R.string.add_first_operation),
                     modifier = Modifier
                         .padding(horizontal = dimensions.screenHorizontalPadding)
-                        .padding(top = dimensions.searchBarHeightAndPadding),
+                        .padding(top = OutlinedTextFieldDefaults.MinHeight + dimensions.spacingMedium + dimensions.spacingSmall / 2),
                     icon = if (isQueryActive) Icons.Default.SearchOff else Icons.AutoMirrored.Default.ReceiptLong,
                 )
             }
@@ -233,7 +239,7 @@ fun Operations(
                 state = listState,
                 modifier = Modifier.padding(horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
-                    top = dimensions.searchBarHeightAndPadding,
+                    top = OutlinedTextFieldDefaults.MinHeight + dimensions.spacingMedium + dimensions.spacingSmall / 2,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding
                 ),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium),
@@ -330,21 +336,31 @@ fun Operations(
             }
         }
 
-        Toolbar(
-            searchQuery = searchQuery,
-            onSearchChange = { viewModel.onSearchQueryChanged(it) },
-            placeholder = stringResource(R.string.search_operations),
-            timeRange = timeRange,
-            onTimeRangeChange = { viewModel.onTimeRangeChanged(it) },
-            onFilterClick = { isFilterModalOpen = true },
-            modifier = Modifier
+        Row(
+            modifier = modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .padding(
                     horizontal = dimensions.screenHorizontalPadding,
                     vertical = dimensions.spacingSmall
-                ),
-        )
+                )
+                .outerShadow(RoundedCornerShape(dimensions.cornerRadius))
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
+                    RoundedCornerShape(dimensions.cornerRadius)
+                )
+                .height(OutlinedTextFieldDefaults.MinHeight),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Toolbar(
+                searchQuery = searchQuery,
+                onSearchChange = { viewModel.onSearchQueryChanged(it) },
+                placeholder = stringResource(R.string.search_operations),
+                timeRange = timeRange,
+                onTimeRangeChange = { viewModel.onTimeRangeChanged(it) },
+                onFilterClick = { isFilterModalOpen = true },
+            )
+        }
 
         when (operationToAdd) {
             OperationType.EXPENSE -> AddExpenseModal(

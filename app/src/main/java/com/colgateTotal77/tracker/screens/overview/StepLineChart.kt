@@ -15,7 +15,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.colgateTotal77.tracker.core.database.expense.ExpenseDao.OverviewBalances
+import com.colgateTotal77.tracker.core.enums.Currency
 import com.colgateTotal77.tracker.core.enums.toLocalDate
+import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.vico.bottomAxis
 import com.colgateTotal77.tracker.core.ui.vico.rememberMarker
@@ -176,7 +178,7 @@ fun StepLineChart(
             lineModel {
                 series(
                     x = seriesData.newCumulative.keys.toList(),
-                    y = seriesData.newCumulative.values.map { it / 100.0 },
+                    y = seriesData.newCumulative.values.map { it },
                 )
                 if (seriesData.forecastPoints.size >= 2) {
                     series(
@@ -195,7 +197,7 @@ fun StepLineChart(
     val bottomAxisFormatter = remember {
         CartesianValueFormatter { _, value, _ -> value.toInt().toString() }
     }
-    val dayLabels = listOf(1.0, daysPassed.toDouble(), daysInMonth.toDouble())
+    val dayLabels = listOf(1.0, daysPassed.toDouble(), daysInMonth.toDouble()).distinct()
 
     val currentColor = LocalChartColors.current.fill
     val previousColor = LocalChartColors.current.gray
@@ -207,7 +209,7 @@ fun StepLineChart(
                 fun add(amount: Long, color: Color, prefix: String = "") {
                     if (length > 0) append("   ")
                     withStyle(SpanStyle(color = color)) { append("● ") }
-                    append("$prefix${amount / 100} ₴")
+                    append("$prefix${formatMoney(amount)}" + Currency.UAH.symbol)
                 }
 
                 seriesData.newCumulative[day]?.let { add(it, currentColor) }

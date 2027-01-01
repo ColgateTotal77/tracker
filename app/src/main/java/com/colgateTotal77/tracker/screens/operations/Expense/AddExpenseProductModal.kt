@@ -24,6 +24,7 @@ import com.colgateTotal77.tracker.core.database.product.ProductEntity
 import com.colgateTotal77.tracker.core.database.product.quantityUnit
 import com.colgateTotal77.tracker.core.enums.PackageUnit
 import com.colgateTotal77.tracker.core.filterDecimal
+import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.parseInputToMinor
 import com.colgateTotal77.tracker.core.ui.AppModalBottomSheet
 import com.colgateTotal77.tracker.core.ui.CustomButton
@@ -67,7 +68,7 @@ fun AddExpenseProductModal(
                 selected = selectedProduct,
                 onSelect = {
                     selectedProduct = it
-                    unitPriceInput = (selectedProduct!!.lastPrice / 100).toString()
+                    unitPriceInput = formatMoney(selectedProduct!!.lastPrice)
                     selectedUnit = selectedProduct!!.quantityUnit()
                 },
                 modifier = Modifier.fillMaxWidth(),

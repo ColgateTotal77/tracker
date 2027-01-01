@@ -11,9 +11,9 @@ fun formatTimestamp(timestamp: Long): String {
     return formatter.format(Date(timestamp))
 }
 
-fun formatMoney(minorUnits: Number): String {
+fun formatMoney(minorUnits: Number, decimals: Boolean = true): String {
     return BigDecimal(minorUnits.toLong())
-        .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
+        .divide(BigDecimal(100), if (decimals) 2 else 0, RoundingMode.HALF_UP)
         .toPlainString()
 }
 

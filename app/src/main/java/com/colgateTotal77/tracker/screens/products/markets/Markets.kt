@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +84,7 @@ fun Markets(
                     secondaryText = stringResource(if (isQueryActive) R.string.try_different_search else R.string.add_first_market),
                     modifier = Modifier
                         .padding(horizontal = dimensions.screenHorizontalPadding)
-                        .padding(top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight),
+                        .padding(top = OutlinedTextFieldDefaults.MinHeight + dimensions.segmentedButtonHeight + dimensions.spacingMedium + dimensions.spacingSmall / 2),
                     icon = if (isQueryActive) Icons.Default.SearchOff else Icons.Default.RemoveShoppingCart,
                 )
             }
@@ -92,7 +93,7 @@ fun Markets(
                 state = listState,
                 modifier = Modifier.padding(horizontal = dimensions.screenHorizontalPadding),
                 contentPadding = paddingValues.addPadding(
-                    top = dimensions.searchBarHeightAndPadding + dimensions.segmentedButtonHeight,
+                    top = OutlinedTextFieldDefaults.MinHeight + dimensions.segmentedButtonHeight + dimensions.spacingMedium + dimensions.spacingSmall / 2,
                     bottom = dimensions.screenBottomPadding + dimensions.navigationBarHeightAndPadding
                 ),
                 verticalArrangement = Arrangement.spacedBy(dimensions.spacingMedium)

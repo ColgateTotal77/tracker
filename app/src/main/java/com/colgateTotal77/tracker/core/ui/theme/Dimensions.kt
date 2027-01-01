@@ -15,7 +15,6 @@ data class Dimensions(
     val spacingSmall: Dp = 8.dp,
     val navigationBarHeight: Dp = 64.dp,
     val navigationBarHeightAndPadding: Dp = navigationBarHeight + spacingSmall,
-    val searchBarHeightAndPadding: Dp = 64.dp + spacingMedium,
     val screenHorizontalPadding: Dp = 16.dp,
     val screenPadding: PaddingValues = PaddingValues(
         start = screenHorizontalPadding,
@@ -24,7 +23,7 @@ data class Dimensions(
         bottom = navigationBarHeightAndPadding
     ),
     val screenBottomPadding: Dp = 64.dp + spacingMedium,
-    val segmentedButtonHeight: Dp = 40.dp + spacingMedium,
+    val segmentedButtonHeight: Dp = 44.dp,
     val contentPadding: Dp = 16.dp,
     val cornerRadius: Dp = 12.dp,
     val leadingIconSize: Dp = 48.dp,

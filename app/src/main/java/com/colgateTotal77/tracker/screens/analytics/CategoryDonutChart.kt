@@ -28,36 +28,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.colgateTotal77.tracker.R
 import com.colgateTotal77.tracker.core.database.product.ProductDao.CategoriesForDonut
 import com.colgateTotal77.tracker.core.enums.Category
+import com.colgateTotal77.tracker.core.enums.Currency
+import com.colgateTotal77.tracker.core.enums.getColor
 import com.colgateTotal77.tracker.core.formatMoney
 import com.colgateTotal77.tracker.core.ui.Card
 import com.colgateTotal77.tracker.core.ui.CustomTextButton
+import com.colgateTotal77.tracker.core.ui.LargeText
 import com.colgateTotal77.tracker.core.ui.MediumText
 import com.colgateTotal77.tracker.core.ui.SmallGrayText
 import com.colgateTotal77.tracker.core.ui.theme.LocalChartColors
 import com.colgateTotal77.tracker.core.ui.theme.LocalDimensions
 import kotlin.math.roundToInt
-
-private val DonutPalette = listOf(
-    Color(0xFF4E79A7),
-    Color(0xFFF28E2B),
-    Color(0xFFE15759),
-    Color(0xFF76B7B2),
-    Color(0xFF59A14F),
-    Color(0xFFEDC948),
-    Color(0xFFB07AA1),
-    Color(0xFFFF9DA7),
-    Color(0xFF9C755F),
-    Color(0xFFA0CBE8),
-    Color(0xFFFFBE7D),
-    Color(0xFF8CD17D),
-)
 
 private const val MAX_SLICES = 12
 private const val MIN_PERCENT = 2
@@ -69,7 +57,6 @@ private fun Donut(
 ) {
     val progress by animateFloatAsState(1f, tween(600), label = "donut")
     val othersColor = LocalChartColors.current.gray
-    fun sliceColor(index: Int): Color = DonutPalette.getOrElse(index) { othersColor }
 
     val totalOfOthers = total - mainSlice.sumOf { it.spentMinor }
 
@@ -78,15 +65,15 @@ private fun Donut(
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = 28.dp.toPx()
+            val stroke = 32.dp.toPx()
             val inset = stroke / 2
             val arcSize = Size(size.width - stroke, size.height - stroke)
             val gap = 2f
             var start = -90f
-            mainSlice.forEachIndexed { i, c ->
-                val sweep = 360f * c.spentMinor / total * progress
+            mainSlice.forEach {
+                val sweep = 360f * it.spentMinor / total * progress
                 drawArc(
-                    color = sliceColor(i),
+                    color = it.category.getColor(),
                     startAngle = start + gap / 2,
                     sweepAngle = (sweep - gap).coerceAtLeast(0f),
                     useCenter = false,
@@ -110,6 +97,11 @@ private fun Donut(
                 )
             }
         }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            SmallGrayText(stringResource(R.string.spent))
+            LargeText(formatMoney(total, false) + Currency.UAH.symbol)
+        }
     }
 }
 
@@ -121,8 +113,6 @@ fun CategoryDonutChart(
     if (categories.isEmpty()) return
 
     val dimensions = LocalDimensions.current
-    val othersColor = LocalChartColors.current.gray
-    fun sliceColor(index: Int): Color = DonutPalette.getOrElse(index) { othersColor }
 
     var expanded by remember { mutableStateOf(false) }
     val visible = if (expanded) categories else categories.take(5)
@@ -132,14 +122,22 @@ fun CategoryDonutChart(
         categories.take(MAX_SLICES).takeWhile { (it.spentMinor * 100) / total >= MIN_PERCENT }
 
     Card(contentPadding = PaddingValues(vertical = dimensions.contentPadding)) {
+        MediumText(
+            stringResource(R.string.categories),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = dimensions.contentPadding)
+        )
+
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = dimensions.contentPadding),
             contentAlignment = Alignment.Center
         ) {
             Donut(mainSlice, total)
         }
 
-        visible.forEachIndexed { index, it ->
+        visible.forEach {
             val percent = if (total > 0) it.spentMinor * 100 / total else 0
 
             val deltaPercent: Int =
@@ -150,14 +148,17 @@ fun CategoryDonutChart(
                 modifier = Modifier
                     .clip(RoundedCornerShape(dimensions.cornerRadius))
                     .clickable { onCategory(it.category) }
-                    .padding(dimensions.contentPadding),
+                    .padding(
+                        horizontal = dimensions.contentPadding,
+                        vertical = dimensions.spacingSmall
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     Modifier
                         .size(10.dp)
                         .background(
-                            if (percent >= MIN_PERCENT) sliceColor(index) else othersColor,
+                            if (percent >= MIN_PERCENT) it.category.getColor() else LocalChartColors.current.gray,
                             CircleShape
                         )
                 )

@@ -212,4 +212,6 @@
     <string name="budget_exceeded">Бюджет перевищено на %1$s</string>
     <string name="budget_forecast">У такому темпі буде ~%1$s ₴ до кінця місяця</string>
     <string name="top_categories">Найбільші витрати місяця</string>
+    <string name="spent">Витрачено</string>
+    <string name="categories">Категорії</string>
 </resources>

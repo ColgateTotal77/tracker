@@ -49,7 +49,7 @@ fun ProductChart(pricePoints: List<PricePoint>, packageUnit: PackageUnit) {
     LaunchedEffect(pricePoints) {
         modelProducer.runTransaction {
             lineModel {
-                series(pricePoints.map { it.unitPriceMinor.toDouble() / 100.0 })
+                series(pricePoints.map { it.unitPriceMinor / 100.0 })
             }
         }
     }

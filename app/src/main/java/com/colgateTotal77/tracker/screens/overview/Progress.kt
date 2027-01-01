@@ -183,7 +183,7 @@ fun Progress(
                 SmallGrayText(
                     stringResource(
                         R.string.budget_forecast,
-                        spent * lengthOfMonth / daysPassed / 100
+                        formatMoney(spent * lengthOfMonth / daysPassed, false)
                     ),
                 )
             }

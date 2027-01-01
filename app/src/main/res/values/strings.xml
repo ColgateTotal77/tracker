@@ -212,4 +212,6 @@
     <string name="budget_exceeded">Over budget by %1$s</string>
     <string name="budget_forecast">At this pace, ~%1$s ₴ by the end of the month</string>
     <string name="top_categories">Top spending this month</string>
+    <string name="spent">Spent</string>
+    <string name="categories">Categories</string>
 </resources>
